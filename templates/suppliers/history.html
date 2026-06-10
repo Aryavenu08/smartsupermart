@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Supply History | Smart Mart{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Completed Supply History</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Supplied Qty</th>
+                    <th>Delivery Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td style="font-weight: 500;">{{ item.product.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.delivery_date|date:"M d, Y" }}</td>
+                    <td><span class="badge badge-success">Completed</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="text-align: center; padding: 40px;">No completed deliveries yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

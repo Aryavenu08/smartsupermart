@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #{{ sale.id }} | Smart Mart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .invoice-box {
+            width: 100%;
+            max-width: 500px;
+            background: #fff;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Top Accent */
+        .invoice-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+        }
+
+        .header {
+            padding: 40px 30px 30px;
+            text-align: center;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+
+        .header i {
+            font-size: 40px;
+            color: #ff7e5f;
+            margin-bottom: 15px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .order-meta {
+            padding: 25px 30px;
+            background: #f8fafc;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            font-size: 13px;
+        }
+
+        .meta-label { color: #94a3b8; margin-bottom: 4px; }
+        .meta-val { color: #1e293b; font-weight: 700; }
+
+        .items-section {
+            padding: 30px;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .item-name { color: #1e293b; font-weight: 600; flex: 1; }
+        .item-qty { color: #94a3b8; width: 60px; text-align: center; }
+        .item-price { color: #1e293b; font-weight: 700; width: 80px; text-align: right; }
+
+        .summary-section {
+            padding: 25px 30px;
+            background: #fff;
+            border-top: 1px dashed #e2e8f0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .total-row {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #1e293b;
+            display: flex;
+            justify-content: space-between;
+            font-size: 22px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .footer {
+            padding: 30px;
+            text-align: center;
+            background: #f8fafc;
+        }
+
+        .footer p {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .btn-print {
+            padding: 12px 25px;
+            background: #1e293b;
+            color: #fff;
+            border: none;
+            border-radius: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-print:hover { transform: scale(1.05); }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .invoice-box { box-shadow: none; border: 1px solid #e2e8f0; }
+            .btn-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-box">
+        <div class="header">
+            <i class="fas fa-shopping-basket"></i>
+            <h1>Smart Mart</h1>
+            <p>Freshness Delivered in Minutes</p>
+        </div>
+
+        <div class="order-meta">
+            <div>
+                <p class="meta-label">ORDER ID</p>
+                <p class="meta-val">#{{ sale.id }}</p>
+            </div>
+            <div style="text-align: right;">
+                <p class="meta-label">DATE</p>
+                <p class="meta-val">{{ sale.date_created|date:"d M Y, h:i A" }}</p>
+            </div>
+            <div>
+                <p class="meta-label">CUSTOMER</p>
+                <p class="meta-val">{{ sale.customer.name|default:"Guest" }}</p>
+            </div>
+            <div style="text-align: right;">
+                <p class="meta-label">PAYMENT</p>
+                <p class="meta-val">{{ sale.payment_mode|default:"Cash" }}</p>
+            </div>
+        </div>
+
+        <div class="items-section">
+            {% for item in sale.saleitem_set.all %}
+            <div class="item-row">
+                <span class="item-name">{{ item.product.name }}</span>
+                <span class="item-qty">x{{ item.quantity }}</span>
+                <span class="item-price">Rs. {{ item.total_price }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="summary-section">
+            <div class="summary-row">
+                <span>Basket Value</span>
+                <span>Rs. {{ sale.total_amount }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Discount</span>
+                <span style="color: #10b981;">-Rs. {{ sale.discount }}</span>
+            </div>
+            <div class="summary-row">
+                <span>GST (18%)</span>
+                <span>Rs. {{ sale.gst }}</span>
+            </div>
+            <div class="total-row">
+                <span>Paid Amount</span>
+                <span>Rs. {{ sale.final_amount }}</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Thank you for shopping with Smart Mart! <br>For support, call us at 1800-SMART-MART</p>
+            <button onclick="window.print()" class="btn-print"><i class="fas fa-print"></i> Print Receipt</button>
+            <a href="{% url 'dashboard' %}" class="btn-print" style="background: #ff7e5f; margin-left: 10px;">Back to Home</a>
+        </div>
+    </div>
+</body>
+</html>

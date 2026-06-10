@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Submit Feedback | Smart Mart{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <h2>Rate Our Service</h2>
+    </div>
+    <div class="main-content" style="padding: 20px;">
+        <p style="color: #64748b; margin-bottom: 25px;">Your feedback helps us improve our supermarket service. Please share your experience.</p>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 10px; font-weight: 500;">Rating</label>
+                <div style="display: flex; gap: 15px; font-size: 1.5rem; color: #fbbf24;">
+                    <label style="cursor: pointer;"><input type="radio" name="rating" value="1" required style="display: none;"> <i class="far fa-star star" onclick="rate(1)"></i></label>
+                    <label style="cursor: pointer;"><input type="radio" name="rating" value="2" style="display: none;"> <i class="far fa-star star" onclick="rate(2)"></i></label>
+                    <label style="cursor: pointer;"><input type="radio" name="rating" value="3" style="display: none;"> <i class="far fa-star star" onclick="rate(3)"></i></label>
+                    <label style="cursor: pointer;"><input type="radio" name="rating" value="4" style="display: none;"> <i class="far fa-star star" onclick="rate(4)"></i></label>
+                    <label style="cursor: pointer;"><input type="radio" name="rating" value="5" style="display: none;"> <i class="far fa-star star" onclick="rate(5)"></i></label>
+                </div>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">Your Comments</label>
+                <textarea name="comment" class="form-control" style="width: 100%;" rows="5" required placeholder="Tell us what you think..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem;">
+                <i class="fas fa-paper-plane"></i> Submit Feedback
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function rate(n) {
+        const stars = document.querySelectorAll('.star');
+        stars.forEach((star, index) => {
+            if (index < n) {
+                star.classList.remove('far');
+                star.classList.add('fas');
+            } else {
+                star.classList.remove('fas');
+                star.classList.add('far');
+            }
+        });
+        document.querySelectorAll('input[name="rating"]')[n-1].checked = true;
+    }
+</script>
+{% endblock %}

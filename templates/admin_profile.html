@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}Admin Profile | Smart Mart{% endblock %}
+{% block content %}
+<style>
+    .profile-card {
+        max-width: 650px;
+        margin: 20px auto;
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03);
+        border: 1px solid #f1f5f9;
+        overflow: hidden;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #ff7e5f 0%, #ff7e5f 100%);
+        padding: 40px 30px;
+        text-align: center;
+        color: #fff;
+    }
+
+    .profile-avatar-large {
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 40px;
+        font-weight: 700;
+        backdrop-filter: blur(10px);
+    }
+
+    .form-section {
+        padding: 40px;
+    }
+
+    .custom-group {
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .custom-group label {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-wrapper i {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 18px;
+    }
+
+    .custom-input {
+        width: 100%;
+        padding: 14px 16px 14px 48px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        font-size: 15px;
+        color: #1e293b;
+        outline: none;
+        transition: all 0.3s ease;
+    }
+
+    .custom-input:focus {
+        border-color: #6366f1;
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+
+    .save-btn {
+        width: 100%;
+        padding: 16px;
+        background: #ff7e5f;
+        color: white;
+        border: none;
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+    }
+
+    .save-btn:hover {
+        background: #ff7e5f;
+        transform: translateY(-2px);
+        box-shadow: 0 12px 25px rgba(99, 102, 241, 0.3);
+    }
+</style>
+
+<div class="profile-card">
+    <div class="profile-header">
+        <div class="profile-avatar-large">{{ user.username|slice:":1"|upper }}</div>
+        <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 5px;">{{ user.username }}</h2>
+        <p style="opacity: 0.8; font-size: 14px;">System Administrator</p>
+    </div>
+
+    <div class="form-section">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="custom-group">
+                <label>Username</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" value="{{ user.username }}" class="custom-input" required>
+                </div>
+            </div>
+
+            <div class="custom-group">
+                <label>Email Address</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" name="email" value="{{ user.email }}" class="custom-input" required>
+                </div>
+            </div>
+
+            <div class="custom-group">
+                <label>Support WhatsApp Number</label>
+                <div class="input-wrapper">
+                    <i class="fab fa-whatsapp"></i>
+                    <input type="text" name="whatsapp_number" value="{{ settings.whatsapp_number }}" class="custom-input" placeholder="e.g., 919876543210" required>
+                </div>
+            </div>
+
+            <div class="custom-group">
+                <label>Razorpay Key ID</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-key"></i>
+                    <input type="text" name="razorpay_key_id" value="{{ settings.razorpay_key_id|default:'' }}" class="custom-input" placeholder="rzp_test_xxxxxx">
+                </div>
+            </div>
+
+            <div class="custom-group">
+                <label>Razorpay Key Secret</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user-secret"></i>
+                    <input type="password" name="razorpay_key_secret" value="{{ settings.razorpay_key_secret|default:'' }}" class="custom-input" placeholder="xxxxxxxxxxxx">
+                </div>
+            </div>
+
+            <div class="custom-group">
+                <label>Update Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-shield-alt"></i>
+                    <input type="password" name="password" class="custom-input"
+                        placeholder="Leave blank to keep current">
+                </div>
+                <p style="font-size: 12px; color: #94a3b8; margin-top: 8px;">Recommended: Use at least 8 characters with
+                    numbers and symbols.</p>
+            </div>
+
+            <button type="submit" class="save-btn">
+                <i class="fas fa-check-circle"></i> Update Admin Account
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

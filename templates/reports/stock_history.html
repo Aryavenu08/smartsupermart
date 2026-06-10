@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Stock History | Smart Mart{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Stock Intake History (Deliveries)</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Supplier</th>
+                    <th>Quantity Added</th>
+                    <th>Delivery Date</th>
+                    <th>Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td style="font-weight: 500;">{{ item.product.name }}</td>
+                    <td>{{ item.supplier.name }}</td>
+                    <td><span style="color: #16a34a; font-weight: 600;">+{{ item.quantity }}</span></td>
+                    <td>{{ item.delivery_date|date:"M d, Y" }}</td>
+                    <td><span class="badge" style="background: #dcfce7; color: #15803d;">Restock</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align: center;">No stock intake history available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

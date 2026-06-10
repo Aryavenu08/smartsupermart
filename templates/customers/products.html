@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% block title %}Smart Mart | Online Grocery{% endblock %}
+{% block content %}
+<style>
+    /* Instamart Style Enhancements */
+    .hero-banner {
+        background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);
+        border-radius: 24px;
+        padding: 40px;
+        color: #fff;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-content h1 {
+        font-size: 36px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .hero-content p {
+        font-size: 18px;
+        opacity: 0.9;
+    }
+
+    .category-scroll {
+        display: flex;
+        gap: 15px;
+        overflow-x: auto;
+        padding: 10px 0 20px;
+        margin-bottom: 20px;
+        scrollbar-width: none;
+    }
+
+    .category-scroll::-webkit-scrollbar { display: none; }
+
+    .category-item {
+        flex: 0 0 auto;
+        text-align: center;
+        width: 100px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .category-icon {
+        width: 70px;
+        height: 70px;
+        background: #fff;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        border: 2px solid transparent;
+        transition: 0.3s;
+    }
+
+    .category-item.active .category-icon, .category-item:hover .category-icon {
+        border-color: #ff7e5f;
+        transform: translateY(-5px);
+    }
+
+    .category-item span {
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .product-grid-insta {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .insta-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 15px;
+        transition: all 0.3s ease;
+        border: 1px solid #f1f5f9;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .insta-card:hover {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border-color: #e2e8f0;
+    }
+    
+    .wishlist-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        cursor: pointer;
+        z-index: 10;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        transition: all 0.2s ease;
+    }
+    .wishlist-btn.active {
+        color: #ef4444;
+    }
+    .wishlist-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .insta-img-wrapper {
+        width: 100%;
+        height: 150px;
+        background: #f8fafc;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+
+    .insta-img-wrapper img {
+        max-width: 80%;
+        max-height: 80%;
+        object-fit: contain;
+    }
+
+    .insta-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #ef4444;
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 8px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .insta-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 4px;
+        line-height: 1.2;
+        height: 36px;
+        overflow: hidden;
+    }
+
+    .insta-unit {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-bottom: 12px;
+    }
+
+    .insta-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+    }
+
+    .insta-price {
+        font-size: 18px;
+        font-weight: 800;
+        color: #1e293b;
+    }
+
+    .insta-add-btn {
+        background: #fff;
+        color: #ff7e5f;
+        border: 1px solid #ff7e5f;
+        padding: 6px 20px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .insta-add-btn:hover {
+        background: #ff7e5f;
+        color: #fff;
+    }
+
+    .cart-summary-sticky {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: #ff7e5f;
+        color: #fff;
+        padding: 15px 30px;
+        border-radius: 50px;
+        box-shadow: 0 10px 25px rgba(255, 126, 95, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        cursor: pointer;
+        z-index: 2000;
+        transition: 0.3s;
+    }
+
+    .cart-summary-sticky:hover {
+        transform: scale(1.05);
+    }
+</style>
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <div class="hero-content">
+        <h1>Fresh Groceries <br>Delivered in Minutes</h1>
+        <p>Get up to 50% OFF on your first order!</p>
+        <div style="margin-top: 20px;">
+            <button class="btn" style="background: #fff; color: #ff7e5f; font-weight: 700;">Shop Now</button>
+        </div>
+    </div>
+    <div class="hero-image">
+        <i class="fas fa-shipping-fast" style="font-size: 120px; opacity: 0.2;"></i>
+    </div>
+</div>
+
+<!-- Category Scroll -->
+<div class="category-scroll">
+    <div class="category-item {% if not request.GET.category %}active{% endif %}" onclick="window.location.href='?{% if request.GET.q %}q={{ request.GET.q }}{% endif %}'">
+        <div class="category-icon"><i class="fas fa-th-large fa-lg" style="color: #6366f1;"></i></div>
+        <span>All</span>
+    </div>
+    {% for cat in categories %}
+    <div class="category-item {% if request.GET.category == cat.id|stringformat:'i' %}active{% endif %}" onclick="window.location.href='?category={{ cat.id }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}'">
+        <div class="category-icon">
+            <i class="fas {% if 'Fruit' in cat.name %}fa-apple-alt{% elif 'Dairy' in cat.name %}fa-cheese{% elif 'Meat' in cat.name %}fa-drumstick-bite{% else %}fa-shopping-basket{% endif %} fa-lg" style="color: #ff7e5f;"></i>
+        </div>
+        <span>{{ cat.name }}</span>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Search Bar (Integrated into Topbar but prominent here too if needed) -->
+<div style="margin-bottom: 25px;">
+    <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 5px;">
+        {% if request.GET.category %}
+            {% for cat in categories %}{% if request.GET.category == cat.id|stringformat:'i' %}{{ cat.name }}{% endif %}{% endfor %}
+        {% else %}
+            Featured Products
+        {% endif %}
+    </h2>
+    <p style="color: #94a3b8; font-size: 14px;">Showing {{ products|length }} items</p>
+</div>
+
+<!-- Product Grid -->
+<div class="product-grid-insta">
+    {% for product in products %}
+    <div class="insta-card">
+        {% if product.stock <= 5 and product.stock > 0 %}
+        <div class="insta-badge">Selling Fast</div>
+        {% endif %}
+        
+        <button class="wishlist-btn {% if product.id in wishlist_ids %}active{% endif %}" onclick="toggleWishlist({{ product.id }}, this)">
+            <i class="{% if product.id in wishlist_ids %}fas{% else %}far{% endif %} fa-heart"></i>
+        </button>
+        
+        <div class="insta-img-wrapper">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+            <i class="fas fa-shopping-basket fa-3x" style="color: #e2e8f0;"></i>
+            {% endif %}
+        </div>
+        
+        <h3 class="insta-title">{{ product.name }}</h3>
+        <p class="insta-unit">{{ product.unit|default:"1 unit" }}</p>
+        
+        <div class="insta-footer">
+            <span class="insta-price">Rs. {{ product.price }}</span>
+            <button onclick="addToCart({{ product.id }}, '{{ product.name }}', {{ product.price }})" class="insta-add-btn" {% if product.stock <= 0 %}disabled{% endif %}>
+                {% if product.stock > 0 %}ADD{% else %}OUT{% endif %}
+            </button>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+        <i class="fas fa-search fa-4x" style="color: #e2e8f0; margin-bottom: 20px;"></i>
+        <h3>No items found</h3>
+        <p>Try searching for something else</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Sticky Cart Widget -->
+<div class="cart-summary-sticky" onclick="window.location.href='{% url 'cart_view' %}'" id="stickyCart" style="display: none;">
+    <i class="fas fa-shopping-bag fa-lg"></i>
+    <div style="display: flex; flex-direction: column;">
+        <span id="cartCount" style="font-weight: 700; font-size: 14px;">0 Items</span>
+        <span id="cartTotal" style="font-size: 12px; opacity: 0.9;">Rs. 0.00</span>
+    </div>
+    <i class="fas fa-arrow-right"></i>
+</div>
+
+<script>
+    const isAuthenticated = "{{ request.user.is_authenticated|yesno:'true,false' }}" === "true";
+
+    function toggleWishlist(productId, btnElement) {
+        if (!isAuthenticated) {
+            window.location.href = "{% url 'login' %}?next={% url 'browse_products' %}";
+            return;
+        }
+
+        fetch("{% url 'toggle_wishlist' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            body: JSON.stringify({ product_id: productId })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.status === 'success') {
+                const icon = btnElement.querySelector('i');
+                if (data.is_in_wishlist) {
+                    btnElement.classList.add('active');
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                } else {
+                    btnElement.classList.remove('active');
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                }
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+
+    function addToCart(id, name, price) {
+        if (!isAuthenticated) {
+            window.location.href = "{% url 'login' %}?next={% url 'browse_products' %}";
+            return;
+        }
+        let cart = JSON.parse(localStorage.getItem('customer_cart') || '[]');
+        let item = cart.find(i => i.id === id);
+        if (item) {
+            item.quantity += 1;
+        } else {
+            cart.push({id, name, price, quantity: 1});
+        }
+        localStorage.setItem('customer_cart', JSON.stringify(cart));
+        updateStickyCart();
+        
+        // Success Animation or Toast
+        alert(name + ' added to cart!');
+    }
+
+    function updateStickyCart() {
+        let cart = JSON.parse(localStorage.getItem('customer_cart') || '[]');
+        let sticky = document.getElementById('stickyCart');
+        if (cart.length > 0) {
+            sticky.style.display = 'flex';
+            let total = cart.reduce((acc, i) => acc + (i.price * i.quantity), 0);
+            document.getElementById('cartCount').innerText = cart.length + ' Items';
+            document.getElementById('cartTotal').innerText = 'Rs. ' + total.toFixed(2);
+        } else {
+            sticky.style.display = 'none';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', updateStickyCart);
+</script>
+{% endblock %}

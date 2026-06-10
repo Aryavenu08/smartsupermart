@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}My Profile | Smart Mart{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 30px;">
+    <h1 style="font-size: 26px; font-weight: 700; color: #1e293b;">My Agent Profile 👤</h1>
+    <p style="color: #64748b; font-size: 14px;">Update your personal details, vehicle credentials, and account settings.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px; align-items: start;">
+    <!-- Profile Card (Left Panel) -->
+    <div class="card" style="border: 1px solid #e2e8f0; text-align: center; padding: 30px 20px;">
+        <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #ff7e5f, #feb47b); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 10px 20px rgba(255, 126, 95, 0.2);">
+            <i class="fas fa-motorcycle" style="font-size: 40px; color: white;"></i>
+        </div>
+        <h3 style="font-size: 20px; font-weight: 700; color: #1e293b; margin-bottom: 5px;">{{ agent.name }}</h3>
+        <span class="badge" style="background-color: #ecfdf5; color: #059669; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; margin-bottom: 20px;">
+            <span style="width: 8px; height: 8px; background-color: #10b981; border-radius: 50%; display: inline-block; margin-right: 6px;"></span> Active Delivery Agent
+        </span>
+        
+        <div style="border-top: 1px solid #f1f5f9; padding-top: 20px; text-align: left; display: flex; flex-direction: column; gap: 15px; font-size: 14px;">
+            <div>
+                <span style="color: var(--secondary); font-size: 12px; display: block; font-weight: 500;">VEHICLE TYPE</span>
+                <strong style="color: #334155;"><i class="fas fa-truck" style="font-size: 12px; margin-right: 5px;"></i> {{ agent.vehicle_type }}</strong>
+            </div>
+            <div>
+                <span style="color: var(--secondary); font-size: 12px; display: block; font-weight: 500;">PLATE NUMBER</span>
+                <strong style="color: #334155;"><i class="fas fa-id-card" style="font-size: 12px; margin-right: 5px;"></i> {{ agent.vehicle_number }}</strong>
+            </div>
+            <div>
+                <span style="color: var(--secondary); font-size: 12px; display: block; font-weight: 500;">EMAIL ADDRESS</span>
+                <strong style="color: #334155;"><i class="fas fa-envelope" style="font-size: 12px; margin-right: 5px;"></i> {{ agent.email }}</strong>
+            </div>
+            <div>
+                <span style="color: var(--secondary); font-size: 12px; display: block; font-weight: 500;">PHONE NUMBER</span>
+                <strong style="color: #334155;"><i class="fas fa-phone-alt" style="font-size: 12px; margin-right: 5px;"></i> {{ agent.phone }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Form Card (Right Panel) -->
+    <div class="card" style="border: 1px solid #e2e8f0; padding: 30px;">
+        <h2 style="font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 25px; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px;">
+            <i class="fas fa-user-edit text-warning" style="margin-right: 8px;"></i> Update Account Details
+        </h2>
+        
+        <form method="POST" action="{% url 'delivery_profile' %}" style="display: flex; flex-direction: column; gap: 20px;">
+            {% csrf_token %}
+            
+            <!-- Grid for Personal Info -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;">Full Name</label>
+                    <input type="text" name="name" value="{{ agent.name }}" required style="width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; font-family: 'Outfit', sans-serif;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;">Phone Number</label>
+                    <input type="text" name="phone" value="{{ agent.phone }}" required style="width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; font-family: 'Outfit', sans-serif;">
+                </div>
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;">Email Address</label>
+                <input type="email" name="email" value="{{ agent.email }}" required style="width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; font-family: 'Outfit', sans-serif;">
+            </div>
+
+            <!-- Vehicle Settings -->
+            <div style="border-top: 1px dashed #e2e8f0; padding-top: 20px; margin-top: 5px;">
+                <h3 style="font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 15px;">Vehicle Settings</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;">Vehicle Type</label>
+                        <select name="vehicle_type" required style="width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; font-family: 'Outfit', sans-serif; background-color: white;">
+                            <option value="Motorcycle" {% if agent.vehicle_type == 'Motorcycle' %}selected{% endif %}>Motorcycle / Scooter</option>
+                            <option value="Electric Bicycle" {% if agent.vehicle_type == 'Electric Bicycle' %}selected{% endif %}>Electric Bicycle</option>
+                            <option value="Van" {% if agent.vehicle_type == 'Van' %}selected{% endif %}>Delivery Van</option>
+                            <option value="Three-Wheeler" {% if agent.vehicle_type == 'Three-Wheeler' %}selected{% endif %}>Three-Wheeler / Auto</option>
+                            <option value="Bicycle" {% if agent.vehicle_type == 'Bicycle' %}selected{% endif %}>Bicycle</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;">Vehicle Registration Plate Number</label>
+                        <input type="text" name="vehicle_number" value="{{ agent.vehicle_number }}" required placeholder="e.g. DL 1S AB 1234" style="width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; font-family: 'Outfit', sans-serif;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Password Update Section -->
+            <div style="border-top: 1px dashed #e2e8f0; padding-top: 20px; margin-top: 5px;">
+                <h3 style="font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 5px;">Account Password Reset</h3>
+                <p style="color: #64748b; font-size: 12px; margin-bottom: 15px;">Leave this section blank if you do not wish to modify your password.</p>
+                
+                <div style="position: relative;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px;">New Account Password</label>
+                    <input type="password" id="newPassInput" name="password" placeholder="Enter new password to reset" style="width: 100%; padding: 10px 40px 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; font-family: 'Outfit', sans-serif;">
+                    <i class="far fa-eye" id="togglePassEye" style="position: absolute; right: 15px; top: 38px; cursor: pointer; color: var(--secondary);" onclick="togglePassView()"></i>
+                </div>
+            </div>
+
+            <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary" style="padding: 12px 25px;"><i class="fas fa-save"></i> Save Profile Settings</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function togglePassView() {
+        const input = document.getElementById('newPassInput');
+        const eye = document.getElementById('togglePassEye');
+        if (input.type === "password") {
+            input.type = "text";
+            eye.classList.remove('fa-eye');
+            eye.classList.add('fa-eye-slash');
+        } else {
+            input.type = "password";
+            eye.classList.remove('fa-eye-slash');
+            eye.classList.add('fa-eye');
+        }
+    }
+</script>
+
+<style>
+    @media (max-width: 900px) {
+        div[style*="grid-template-columns: 1fr 2fr"] {
+            grid-template-columns: 1fr !important;
+        }
+        div[style*="grid-template-columns: 1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+            gap: 15px !important;
+        }
+    }
+</style>
+{% endblock %}

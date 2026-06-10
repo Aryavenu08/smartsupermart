@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% block title %}Help & Support | Smart Mart{% endblock %}
+{% block content %}
+<style>
+    .support-header {
+        background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);
+        border-radius: 24px;
+        padding: 60px 40px;
+        color: #fff;
+        text-align: center;
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .support-header::after {
+        content: '\f1cd';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute;
+        right: -30px;
+        bottom: -30px;
+        font-size: 200px;
+        opacity: 0.1;
+        transform: rotate(-15deg);
+    }
+
+    .support-search {
+        max-width: 600px;
+        margin: 30px auto 0;
+        position: relative;
+    }
+
+    .support-search input {
+        width: 100%;
+        padding: 18px 25px 18px 55px;
+        border-radius: 50px;
+        border: none;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        font-size: 16px;
+        outline: none;
+    }
+
+    .support-search i {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #ff7e5f;
+        font-size: 20px;
+    }
+
+    .support-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 50px;
+    }
+
+    .contact-card {
+        background: #fff;
+        border-radius: 24px;
+        padding: 30px;
+        text-align: center;
+        border: 1px solid #f1f5f9;
+        transition: 0.3s;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    }
+
+    .contact-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        border-color: #ff7e5f;
+    }
+
+    .contact-icon {
+        width: 60px;
+        height: 60px;
+        background: #fff7ed;
+        color: #ff7e5f;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin: 0 auto 20px;
+    }
+
+    .faq-section {
+        background: #fff;
+        border-radius: 24px;
+        padding: 40px;
+        border: 1px solid #f1f5f9;
+    }
+
+    .faq-item {
+        border-bottom: 1px solid #f1f5f9;
+        padding: 20px 0;
+    }
+
+    .faq-item:last-child { border-bottom: none; }
+
+    .faq-question {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 16px;
+    }
+
+    .faq-answer {
+        margin-top: 15px;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.6;
+        display: none;
+    }
+
+    .faq-item.active .faq-answer { display: block; }
+    .faq-item.active .faq-question i { transform: rotate(180deg); }
+    .faq-question i { transition: 0.3s; }
+</style>
+
+<div class="support-header">
+    <h1 style="font-size: 36px; font-weight: 800; margin-bottom: 10px;">How can we help you?</h1>
+    <p style="font-size: 18px; opacity: 0.9;">Search our help center or contact our 24/7 support team</p>
+    
+    <div class="support-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="faqSearch" placeholder="Search for help topics, deliveries, returns...">
+    </div>
+</div>
+
+<div class="faq-section">
+    <h2 style="font-size: 24px; font-weight: 800; color: #1e293b; margin-bottom: 30px;">Frequently Asked Questions</h2>
+    
+    <div class="faq-item">
+        <div class="faq-question" onclick="this.parentElement.classList.toggle('active')">
+            How do I track my order?
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+            You can track your order in real-time from the "My Orders" section in your dashboard. Once an order is placed, you'll see a status tracker indicating if it's being packed or out for delivery.
+        </div>
+    </div>
+    
+    <div class="faq-item">
+        <div class="faq-question" onclick="this.parentElement.classList.toggle('active')">
+            What is the delivery time?
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+            For "Instamart" orders, we aim to deliver within 15-30 minutes depending on your location. Standard deliveries are usually completed within 2 hours.
+        </div>
+    </div>
+    
+    <div class="faq-item">
+        <div class="faq-question" onclick="this.parentElement.classList.toggle('active')">
+            How do I return an item?
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+            If you are not satisfied with a product, you can initiate a return within 24 hours of delivery. Please ensure the product remains in its original packaging.
+        </div>
+    </div>
+    
+    <div class="faq-item">
+        <div class="faq-question" onclick="this.parentElement.classList.toggle('active')">
+            Can I cancel my order?
+            <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+            Orders can be cancelled before they are processed by the store. Once the order status changes to "Processing" or "Out for Delivery", cancellation may not be possible.
+        </div>
+    </div>
+</div>
+
+<div class="support-grid" style="margin-top: 40px;">
+    <div class="contact-card">
+        <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+        <h3 style="margin-bottom: 10px;">Call Us</h3>
+        <p style="color: #64748b; font-size: 14px; margin-bottom: 15px;">Toll-free 24/7 support line</p>
+        <a href="tel:18005550199" style="color: #ff7e5f; font-weight: 700; text-decoration: none; font-size: 18px;">1800-555-0199</a>
+    </div>
+    
+    <div class="contact-card">
+        <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+        <h3 style="margin-bottom: 10px;">Email Us</h3>
+        <p style="color: #64748b; font-size: 14px; margin-bottom: 15px;">Response within 2 hours</p>
+        <a href="mailto:support@smartmart.com" style="color: #ff7e5f; font-weight: 700; text-decoration: none; font-size: 18px;">support@smartmart.com</a>
+    </div>
+    
+    <div class="contact-card">
+        <div class="contact-icon"><i class="fab fa-whatsapp"></i></div>
+        <h3 style="margin-bottom: 10px;">WhatsApp Chat</h3>
+        <p style="color: #64748b; font-size: 14px; margin-bottom: 15px;">Fastest response for orders</p>
+        <a href="https://wa.me/{{ settings.whatsapp_number }}?text=Hi%20Smart%20Mart,%20I%20need%20help%20with%20my%20order." target="_blank" style="color: #ff7e5f; font-weight: 700; text-decoration: none; font-size: 18px;">+{{ settings.whatsapp_number }}</a>
+    </div>
+</div>
+
+<div style="margin-top: 50px; background: #1e293b; border-radius: 24px; padding: 40px; color: #fff; display: flex; align-items: center; justify-content: space-between;">
+    <div>
+        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 10px;">Still need help?</h2>
+        <p style="opacity: 0.8;">Our support agents are available to assist you right now.</p>
+    </div>
+    <a href="https://wa.me/{{ settings.whatsapp_number }}?text=Hi,%20I'm%20chatting%20from%20the%20Smart%20Mart%20Support%20page.%20I%20have%20a%20query." target="_blank" class="btn btn-primary" style="padding: 15px 35px; font-size: 16px;">Chat With Us Now</a>
+</div>
+
+<script>
+    document.getElementById('faqSearch').addEventListener('input', function(e) {
+        const term = e.target.value.toLowerCase();
+        const items = document.querySelectorAll('.faq-item');
+        
+        items.forEach(item => {
+            const question = item.querySelector('.faq-question').textContent.toLowerCase();
+            const answer = item.querySelector('.faq-answer').textContent.toLowerCase();
+            
+            if (question.includes(term) || answer.includes(term)) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+{% endblock %}

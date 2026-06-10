@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Delivery History | Smart Mart{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 30px;">
+    <h1 style="font-size: 26px; font-weight: 700; color: #1e293b;">Delivery History 📜</h1>
+    <p style="color: #64748b; font-size: 14px;">Review your completed or failed delivery activities.</p>
+</div>
+
+<!-- Filter Board -->
+<div class="card" style="padding: 20px; border: 1px solid #e2e8f0; margin-bottom: 25px;">
+    <form method="GET" action="{% url 'delivery_history' %}" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+        <div style="display: flex; gap: 15px; flex: 1; flex-wrap: wrap; min-width: 300px;">
+            <!-- Search field -->
+            <div style="position: relative; flex: 1.5; min-width: 200px;">
+                <i class="fas fa-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+                <input type="text" name="q" value="{{ query }}" placeholder="Search by customer or Order ID..." style="width: 100%; padding: 10px 15px 10px 42px; border-radius: 10px; border: 1px solid #e2e8f0; outline: none; font-size: 14px; font-family: 'Outfit', sans-serif;">
+            </div>
+            <!-- Status dropdown -->
+            <div style="flex: 1; min-width: 150px;">
+                <select name="status" style="width: 100%; padding: 10px 15px; border-radius: 10px; border: 1px solid #e2e8f0; outline: none; font-size: 14px; font-family: 'Outfit', sans-serif; background-color: white; color: #475569;">
+                    <option value="">All History Statuses</option>
+                    <option value="Delivered" {% if status_filter == 'Delivered' %}selected{% endif %}>Delivered</option>
+                    <option value="Failed Delivery" {% if status_filter == 'Failed Delivery' %}selected{% endif %}>Failed Delivery</option>
+                </select>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-primary" style="padding: 10px 22px;"><i class="fas fa-filter"></i> Apply Filters</button>
+            {% if query or status_filter %}
+                <a href="{% url 'delivery_history' %}" class="btn" style="background-color: #f1f5f9; color: var(--secondary);"><i class="fas fa-undo"></i> Reset</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Delivery Log Table -->
+<div class="card" style="border: 1px solid #e2e8f0;">
+    <div class="card-header" style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+        <h2>Delivery Activity Log</h2>
+        <span style="font-size: 13px; color: var(--secondary); font-weight: 600;">Showing {{ history.count }} records</span>
+    </div>
+    
+    <div class="table-responsive" style="padding: 10px 20px;">
+        <table style="width: 100%; border-collapse: collapse; min-width: 800px;">
+            <thead>
+                <tr style="border-bottom: 2px solid #f1f5f9; text-align: left;">
+                    <th style="padding: 12px 10px; color: var(--secondary); font-weight: 600; font-size: 13px;">Sale ID</th>
+                    <th style="padding: 12px 10px; color: var(--secondary); font-weight: 600; font-size: 13px;">Customer & Contact</th>
+                    <th style="padding: 12px 10px; color: var(--secondary); font-weight: 600; font-size: 13px;">Amount & Mode</th>
+                    <th style="padding: 12px 10px; color: var(--secondary); font-weight: 600; font-size: 13px;">Status</th>
+                    <th style="padding: 12px 10px; color: var(--secondary); font-weight: 600; font-size: 13px;">Completion Time</th>
+                    <th style="padding: 12px 10px; color: var(--secondary); font-weight: 600; font-size: 13px;">Delivery Remarks / Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in history %}
+                <tr style="border-bottom: 1px solid #f1f5f9; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f8fafc'" onmouseout="this.style.backgroundColor='transparent'">
+                    <td style="padding: 16px 10px; font-weight: 700; color: #1e293b;">#{{ assignment.sale.id }}</td>
+                    <td style="padding: 16px 10px;">
+                        <div style="font-weight: 600; font-size: 14px; color: #334155;">{{ assignment.sale.customer.name|default:"Guest" }}</div>
+                        <div style="font-size: 12px; color: var(--secondary);"><i class="fas fa-phone-alt" style="font-size: 11px;"></i> {{ assignment.sale.customer.phone|default:"N/A" }}</div>
+                    </td>
+                    <td style="padding: 16px 10px;">
+                        <div style="font-weight: 600; font-size: 14px; color: #1e293b;">Rs. {{ assignment.sale.final_amount }}</div>
+                        <div style="font-size: 11px; font-weight: 600; color: #64748b;">{{ assignment.sale.payment_mode }}</div>
+                    </td>
+                    <td style="padding: 16px 10px;">
+                        {% if assignment.status == 'Delivered' %}
+                            <span class="badge badge-success" style="padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;"><i class="fas fa-check-circle" style="margin-right: 4px;"></i> Delivered</span>
+                        {% else %}
+                            <span class="badge badge-danger" style="padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;"><i class="fas fa-times-circle" style="margin-right: 4px;"></i> Failed</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 16px 10px; font-size: 13px; color: #475569;">
+                        {% if assignment.status == 'Delivered' %}
+                            <div>{{ assignment.delivered_at|date:"d M Y" }}</div>
+                            <div style="font-size: 11px; color: var(--secondary);">{{ assignment.delivered_at|date:"H:i" }}</div>
+                        {% else %}
+                            <div>{{ assignment.failed_at|date:"d M Y" }}</div>
+                            <div style="font-size: 11px; color: var(--secondary);">{{ assignment.failed_at|date:"H:i" }}</div>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 16px 10px; max-width: 250px;">
+                        {% if assignment.delivery_notes %}
+                            <div style="font-size: 13px; color: #334155; font-style: italic; background-color: #f1f5f9; padding: 6px 12px; border-radius: 8px; display: inline-block; border-left: 3px solid {% if assignment.status == 'Delivered' %}var(--success){% else %}var(--danger){% endif %};">
+                                "{{ assignment.delivery_notes }}"
+                            </div>
+                        {% else %}
+                            <span style="font-size: 13px; color: #94a3b8; font-style: italic;">No remarks</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 45px; color: var(--secondary);">
+                        <i class="fas fa-history" style="font-size: 40px; margin-bottom: 12px; display: block; opacity: 0.5;"></i>
+                        No matching delivery records found in history.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

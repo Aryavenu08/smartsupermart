@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% block title %}Home | Smart Mart{% endblock %}
+
+{% block content %}
+<style>
+    .homepage-section {
+        margin-bottom: 40px;
+    }
+    .homepage-section h2 {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #1e293b;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .homepage-section h2 a {
+        font-size: 14px;
+        color: #ff7e5f;
+        text-decoration: none;
+    }
+    
+    .promo-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .main-promo {
+        background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);
+        border-radius: 24px;
+        padding: 40px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 15px 30px rgba(255, 126, 95, 0.2);
+    }
+
+    .main-promo::after {
+        content: '\f1b9';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute;
+        right: -20px;
+        bottom: -20px;
+        font-size: 180px;
+        opacity: 0.1;
+        transform: rotate(-15deg);
+    }
+
+    .side-promo {
+        background: #fff;
+        border-radius: 24px;
+        padding: 30px;
+        color: #1e293b;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f1f5f9;
+    }
+
+    .offer-card-insta {
+        background: #fff;
+        border-radius: 24px;
+        padding: 25px;
+        border: 1px solid #f1f5f9;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+    }
+    .offer-card-insta:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        border-color: #e2e8f0;
+    }
+    .offer-icon-box {
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+        background: #fff7ed;
+        color: #ff7e5f;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .cat-circle {
+        background: #fff;
+        border-radius: 20px;
+        padding: 25px;
+        border: 1px solid #f1f5f9;
+        transition: all 0.3s ease;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    }
+    .cat-circle:hover {
+        border-color: #6366f1;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.1);
+    }
+
+    .insta-btn-white {
+        background: #fff;
+        color: #ff7e5f;
+        padding: 12px 25px;
+        border-radius: 12px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .insta-btn-white:hover {
+        background: #f8fafc;
+        transform: scale(1.05);
+    }
+</style>
+
+<!-- Welcome Section -->
+<div style="margin-bottom: 35px;">
+    <h1 style="font-size: 28px; font-weight: 800; color: #1e293b; letter-spacing: -0.5px;">Good Morning, {{ customer.name|default:request.user.username }}! 🍎</h1>
+    <p style="color: #64748b; font-size: 15px;">Explore fresh arrivals and exclusive deals today.</p>
+</div>
+
+<!-- Promo Grid -->
+<div class="promo-grid">
+    <div class="main-promo">
+        <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 12px; line-height: 1.1;">Fastest Delivery <br>In Your Area</h2>
+        <p style="opacity: 0.9; margin-bottom: 25px; font-size: 15px;">Order now and get your items in 15 minutes.</p>
+        <a href="{% url 'browse_products' %}" class="insta-btn-white">Order Now</a>
+    </div>
+    <div class="side-promo">
+        <div style="font-size: 44px; color: #fbbf24; margin-bottom: 15px; filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.3));"><i class="fas fa-crown"></i></div>
+        <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Gold Membership</h3>
+        <p style="font-size: 13px; opacity: 0.7; margin-bottom: 20px; line-height: 1.4;">Unlimited free delivery on all orders above Rs. 500.</p>
+        <button class="btn" style="background: #fbbf24; color: #000; font-weight: 700; width: 100%; border-radius: 12px;">Upgrade Now</button>
+    </div>
+</div>
+
+<!-- Special Offers -->
+<div class="homepage-section">
+    <h2>Special Offers <a href="{% url 'browse_products' %}">View All</a></h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+        {% for offer in offers %}
+        <div class="offer-card-insta" onclick="window.location.href='{% url 'browse_products' %}'" style="cursor: pointer;">
+            <div class="offer-icon-box">
+                <i class="fas fa-percentage"></i>
+            </div>
+            <div>
+                <h4 style="font-size: 17px; font-weight: 700; color: #1e293b; margin-bottom: 3px;">{{ offer.title }}</h4>
+                <p style="font-size: 13px; color: #64748b;">{{ offer.description|truncatechars:50 }}</p>
+                <div style="margin-top: 10px; display: flex; align-items: center; gap: 8px;">
+                    <span style="background: #f0fdf4; color: #16a34a; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;">CODE: MART{{ offer.discount_percent }}</span>
+                    <span style="font-size: 11px; color: #94a3b8;">{{ offer.discount_percent }}% OFF</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="color: #94a3b8;">No active offers today.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Recent Orders Section -->
+{% if my_orders %}
+<div class="homepage-section">
+    <h2>Recently Ordered <a href="{% url 'order_history' %}">View History</a></h2>
+    <div class="card" style="border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in my_orders %}
+                    <tr>
+                        <td style="font-weight: 700;">#{{ sale.id }}</td>
+                        <td style="color: #64748b;">{{ sale.date_created|date:"M d, Y" }}</td>
+                        <td style="font-weight: 700; color: #1e293b;">Rs. {{ sale.final_amount }}</td>
+                        <td><span class="badge badge-success">{{ sale.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Shop by Category -->
+<div class="homepage-section">
+    <h2>Shop by Category</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 20px;">
+        {% for cat in categories %}
+        <a href="{% url 'browse_products' %}?category={{ cat.id }}" style="text-decoration: none; text-align: center;">
+            <div class="cat-circle">
+                <i class="fas {% if 'Fruit' in cat.name %}fa-apple-alt{% elif 'Dairy' in cat.name %}fa-cheese{% elif 'Meat' in cat.name %}fa-drumstick-bite{% else %}fa-shopping-basket{% endif %} fa-2x" style="color: #6366f1;"></i>
+            </div>
+            <span style="font-size: 14px; font-weight: 600; color: #475569;">{{ cat.name }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Manage Products | Smart Mart{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Product Inventory</h2>
+        <div style="display: flex; gap: 15px;">
+            <form method="GET" style="display: flex; gap: 10px;">
+                <div class="topbar-search" style="width: 250px;">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search products...">
+                </div>
+                <button type="submit" class="btn btn-primary" style="padding: 8px 15px;"><i class="fas fa-filter"></i></button>
+            </form>
+            <a href="{% url 'product_add' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Product</a>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Expiry</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0;">
+                        {% else %}
+                        <div style="width: 40px; height: 40px; background: #f1f5f9; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #94a3b8;">
+                            <i class="fas fa-image"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td style="font-weight: 500; color: #1e293b;">{{ product.name }}</td>
+                    <td><span class="badge" style="background: #eef2ff; color: #6366f1;">{{ product.category.name }}</span></td>
+                    <td style="font-weight: 600;">Rs. {{ product.price }}</td>
+                    <td>
+                        {% if product.stock <= 10 %}
+                        <span class="badge badge-danger">{{ product.stock }} {{ product.unit }}</span>
+                        {% else %}
+                        <span class="badge badge-success">{{ product.stock }} {{ product.unit }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 13px; color: #64748b;">{{ product.expiry_date|default:"-" }}</td>
+                    <td>
+                        <div style="display: flex; gap: 10px;">
+                            <a href="{% url 'product_edit' product.id %}" class="btn" style="padding: 6px; background: #f1f5f9; color: #6366f1;"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'product_delete' product.id %}" onclick="return confirm('Are you sure you want to delete this product?')" class="btn" style="padding: 6px; background: #fef2f2; color: #ef4444;"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align: center; padding: 40px;">No products found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% block title %}Order History | Smart Mart{% endblock %}
+{% block content %}
+<style>
+    .order-card-insta {
+        background: #fff;
+        border-radius: 24px;
+        border: 1px solid #f1f5f9;
+        margin-bottom: 20px;
+        padding: 25px;
+        transition: 0.3s;
+        display: grid;
+        grid-template-columns: 80px 1fr 150px 120px;
+        align-items: center;
+        gap: 20px;
+    }
+    .order-card-insta:hover {
+        box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+        border-color: #e2e8f0;
+    }
+    .order-icon-insta {
+        width: 80px;
+        height: 80px;
+        background: #f0fdf4;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #10b981;
+        font-size: 30px;
+    }
+    .order-details-insta h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+    .order-details-insta p {
+        font-size: 13px;
+        color: #94a3b8;
+    }
+    .order-status-insta {
+        text-align: center;
+    }
+    .status-badge-insta {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .status-delivered { background: #dcfce7; color: #15803d; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+
+    /* Collapsible Timeline Styles */
+    .timeline-container {
+        grid-column: 1 / -1;
+        margin-top: 15px;
+        padding-top: 25px;
+        border-top: 1px dashed #e2e8f0;
+        display: none;
+    }
+    .timeline-container.active {
+        display: block;
+        animation: slideDown 0.3s ease-out;
+    }
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .timeline {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        max-width: 600px;
+        margin: 20px auto;
+    }
+    .timeline::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: #e2e8f0;
+        z-index: 1;
+    }
+    .timeline-progress {
+        position: absolute;
+        top: 20px;
+        left: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #ff7e5f 0%, #feb47b 100%);
+        z-index: 2;
+        transition: width 0.4s ease;
+    }
+    .timeline-step {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 80px;
+    }
+    .timeline-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #fff;
+        border: 3px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+    }
+    .timeline-step.completed .timeline-icon {
+        border-color: #ff7e5f;
+        background: #ff7e5f;
+        color: #fff;
+        box-shadow: 0 5px 15px rgba(255, 126, 95, 0.3);
+    }
+    .timeline-step.current .timeline-icon {
+        border-color: #ff7e5f;
+        background: #fff;
+        color: #ff7e5f;
+        box-shadow: 0 5px 15px rgba(255, 126, 95, 0.15);
+        animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.08); }
+        100% { transform: scale(1); }
+    }
+    .timeline-label {
+        margin-top: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #94a3b8;
+        text-align: center;
+    }
+    .timeline-step.completed .timeline-label,
+    .timeline-step.current .timeline-label {
+        color: #1e293b;
+    }
+    .track-btn {
+        background: transparent;
+        border: 1px solid #ff7e5f;
+        color: #ff7e5f;
+        padding: 6px 14px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+        outline: none;
+    }
+    .track-btn:hover {
+        background: #fff7ed;
+    }
+</style>
+
+<div style="margin-bottom: 30px;">
+    <h1 style="font-size: 24px; font-weight: 800; color: #1e293b;">My Past Orders</h1>
+    <p style="color: #94a3b8; font-size: 14px;">Review all your grocery purchases from Smart Mart</p>
+</div>
+
+<div class="orders-list">
+    {% for order in orders %}
+    <div class="order-card-insta">
+        <div class="order-icon-insta">
+            <i class="fas fa-receipt"></i>
+        </div>
+        <div class="order-details-insta">
+            <h3>Order #{{ order.id }}</h3>
+            <p><i class="far fa-calendar-alt" style="margin-right: 5px;"></i> {{ order.date_created|date:"D, d M Y | h:i A" }}</p>
+            <p style="margin-top: 5px; color: #64748b;">{{ order.items.count }} items from Smart Mart</p>
+        </div>
+        <div style="text-align: right;">
+            <p style="font-size: 20px; font-weight: 800; color: #1e293b;">Rs. {{ order.final_amount }}</p>
+            <p style="font-size: 12px; color: #94a3b8;">Paid via {{ order.payment_mode|default:"Cash" }}</p>
+        </div>
+        <div class="order-status-insta" style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center;">
+            <span class="status-badge-insta {% if order.status == 'Delivered' %}status-delivered{% elif order.status == 'Cancelled' %}status-cancelled{% else %}status-pending{% endif %}" style="{% if order.status == 'Cancelled' %}background:#fef2f2; color:#ef4444;{% endif %}">
+                {{ order.status|upper }}
+            </span>
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end; margin-top: 8px;">
+                <a href="{% url 'invoice' order.id %}" style="font-size: 12px; color: #ff7e5f; font-weight: 700; text-decoration: none;"><i class="fas fa-file-invoice"></i> View Receipt</a>
+                {% if order.status != 'Cancelled' %}
+                <button class="track-btn" onclick="toggleTimeline({{ order.id }})">
+                    <i class="fas fa-map-marker-alt"></i> Track Order
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if order.status != 'Cancelled' %}
+        <!-- Timeline Container -->
+        <div class="timeline-container" id="timeline-{{ order.id }}">
+            <div class="timeline">
+                {% if order.status == 'Pending' %}
+                    <div class="timeline-progress" style="width: 0%;"></div>
+                    <div class="timeline-step current">
+                        <div class="timeline-icon"><i class="far fa-clock"></i></div>
+                        <div class="timeline-label">Pending</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="timeline-icon"><i class="fas fa-cog"></i></div>
+                        <div class="timeline-label">Processing</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="timeline-icon"><i class="fas fa-shipping-fast"></i></div>
+                        <div class="timeline-label">Shipped</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="timeline-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="timeline-label">Delivered</div>
+                    </div>
+                {% elif order.status == 'Processing' %}
+                    <div class="timeline-progress" style="width: 33.33%;"></div>
+                    <div class="timeline-step completed">
+                        <div class="timeline-icon"><i class="far fa-clock"></i></div>
+                        <div class="timeline-label">Pending</div>
+                    </div>
+                    <div class="timeline-step current">
+                        <div class="timeline-icon"><i class="fas fa-cog"></i></div>
+                        <div class="timeline-label">Processing</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="timeline-icon"><i class="fas fa-shipping-fast"></i></div>
+                        <div class="timeline-label">Shipped</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="timeline-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="timeline-label">Delivered</div>
+                    </div>
+                {% elif order.status == 'Shipped' %}
+                    <div class="timeline-progress" style="width: 66.66%;"></div>
+                    <div class="timeline-step completed">
+                        <div class="timeline-icon"><i class="far fa-clock"></i></div>
+                        <div class="timeline-label">Pending</div>
+                    </div>
+                    <div class="timeline-step completed">
+                        <div class="timeline-icon"><i class="fas fa-cog"></i></div>
+                        <div class="timeline-label">Processing</div>
+                    </div>
+                    <div class="timeline-step current">
+                        <div class="timeline-icon"><i class="fas fa-shipping-fast"></i></div>
+                        <div class="timeline-label">Shipped</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="timeline-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="timeline-label">Delivered</div>
+                    </div>
+                {% else %}
+                    <div class="timeline-progress" style="width: 100%;"></div>
+                    <div class="timeline-step completed">
+                        <div class="timeline-icon"><i class="far fa-clock"></i></div>
+                        <div class="timeline-label">Pending</div>
+                    </div>
+                    <div class="timeline-step completed">
+                        <div class="timeline-icon"><i class="fas fa-cog"></i></div>
+                        <div class="timeline-label">Processing</div>
+                    </div>
+                    <div class="timeline-step completed">
+                        <div class="timeline-icon"><i class="fas fa-shipping-fast"></i></div>
+                        <div class="timeline-label">Shipped</div>
+                    </div>
+                    <div class="timeline-step completed">
+                        <div class="timeline-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="timeline-label">Delivered</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div style="text-align: center; padding: 100px 20px; background: #fff; border-radius: 24px; border: 1px dashed #e2e8f0;">
+        <i class="fas fa-history fa-4x" style="color: #f1f5f9; margin-bottom: 20px;"></i>
+        <h3 style="color: #1e293b;">No past orders found</h3>
+        <p style="color: #94a3b8; margin-bottom: 25px;">Ready to fill your kitchen? Start shopping now!</p>
+        <a href="{% url 'browse_products' %}" class="btn btn-primary" style="background: #ff7e5f;">Go to Store</a>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    function toggleTimeline(orderId) {
+        const timeline = document.getElementById(`timeline-${orderId}`);
+        if (timeline) {
+            timeline.classList.toggle('active');
+        }
+    }
+</script>
+{% endblock %}

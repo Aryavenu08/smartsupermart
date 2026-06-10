@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+{% block title %}Smart Mart | My Wishlist{% endblock %}
+{% block content %}
+<style>
+    .wishlist-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .wishlist-header h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+    }
+    
+    .wishlist-header i {
+        font-size: 28px;
+        color: #ef4444;
+    }
+
+    .product-grid-insta {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 80px;
+    }
+
+    .insta-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 15px;
+        position: relative;
+        border: 1px solid #f1f5f9;
+        transition: 0.3s;
+    }
+
+    .insta-card:hover {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border-color: #e2e8f0;
+    }
+
+    .wishlist-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ef4444;
+        cursor: pointer;
+        z-index: 10;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        transition: all 0.2s ease;
+    }
+    .wishlist-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .insta-img-wrapper {
+        width: 100%;
+        height: 150px;
+        background: #f8fafc;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+
+    .insta-img-wrapper img {
+        max-width: 80%;
+        max-height: 80%;
+        object-fit: contain;
+    }
+
+    .insta-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 4px;
+        line-height: 1.2;
+        height: 36px;
+        overflow: hidden;
+    }
+
+    .insta-unit {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-bottom: 12px;
+    }
+
+    .insta-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .insta-price {
+        font-weight: 800;
+        color: #1e293b;
+        font-size: 16px;
+    }
+
+    .insta-add-btn {
+        background: #fff;
+        border: 1px solid #ff7e5f;
+        color: #ff7e5f;
+        padding: 6px 20px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .insta-add-btn:hover {
+        background: #ff7e5f;
+        color: #fff;
+    }
+</style>
+
+<div class="wishlist-header">
+    <i class="fas fa-heart"></i>
+    <h2>My Wishlist</h2>
+</div>
+
+<div class="product-grid-insta">
+    {% for product in wishlist_products %}
+    <div class="insta-card" id="wishlist-card-{{ product.id }}">
+        <button class="wishlist-btn active" onclick="removeFromWishlist({{ product.id }})">
+            <i class="fas fa-heart"></i>
+        </button>
+        
+        <div class="insta-img-wrapper">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+            <i class="fas fa-shopping-basket fa-3x" style="color: #e2e8f0;"></i>
+            {% endif %}
+        </div>
+        
+        <h3 class="insta-title">{{ product.name }}</h3>
+        <p class="insta-unit">{{ product.unit|default:"1 unit" }}</p>
+        
+        <div class="insta-footer">
+            <span class="insta-price">Rs. {{ product.price }}</span>
+            <button onclick="addToCart({{ product.id }}, '{{ product.name }}', {{ product.price }})" class="insta-add-btn" {% if product.stock <= 0 %}disabled{% endif %}>
+                {% if product.stock > 0 %}ADD{% else %}OUT{% endif %}
+            </button>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1/-1; text-align: center; padding: 50px; background: #fff; border-radius: 20px; border: 1px dashed #cbd5e1;">
+        <i class="far fa-heart fa-4x" style="color: #e2e8f0; margin-bottom: 20px;"></i>
+        <h3 style="color: #1e293b; margin-bottom: 10px;">Your wishlist is empty</h3>
+        <p style="color: #64748b; margin-bottom: 20px;">Save items you love by clicking the heart icon on products.</p>
+        <a href="{% url 'browse_products' %}" class="btn btn-primary" style="background: #ff7e5f;">Browse Products</a>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    function removeFromWishlist(productId) {
+        fetch("{% url 'toggle_wishlist' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            body: JSON.stringify({ product_id: productId })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.status === 'success') {
+                const card = document.getElementById(`wishlist-card-${productId}`);
+                if (card) {
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.9)';
+                    setTimeout(() => {
+                        card.remove();
+                        // Check if wishlist is empty now
+                        const grid = document.querySelector('.product-grid-insta');
+                        if (grid.children.length === 0) {
+                            window.location.reload(); // Reload to show empty state
+                        }
+                    }, 300);
+                }
+            } else {
+                alert('Error: ' + data.message);
+            }
+        });
+    }
+
+    function addToCart(id, name, price) {
+        let cart = JSON.parse(localStorage.getItem('customer_cart') || '[]');
+        let item = cart.find(i => i.id === id);
+        if (item) {
+            item.quantity += 1;
+        } else {
+            cart.push({id: id, name: name, price: parseFloat(price), quantity: 1});
+        }
+        localStorage.setItem('customer_cart', JSON.stringify(cart));
+        
+        alert(`${name} added to cart!`);
+    }
+</script>
+{% endblock %}

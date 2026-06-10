@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% block title %}Restock Management | Smart Mart{% endblock %}
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 30px;">
+    <!-- Top Action Headers -->
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 style="font-size: 28px; font-weight: 800; color: #1e293b;">Restock & Supply Chain</h1>
+            <p style="color: #64748b; font-size: 14px; margin-top: 4px;">Monitor low stock thresholds, dispatch restock orders, and confirm site deliveries.</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'export_restock_report' %}" class="btn" style="background: #fff; color: #1e293b; border: 1px solid #e2e8f0; font-weight: 700;">
+                <i class="fas fa-file-export" style="color: var(--primary);"></i> Export CSV Report
+            </a>
+            <button onclick="scrollToForm()" class="btn btn-primary" style="font-weight: 700;">
+                <i class="fas fa-plus"></i> New Restock Order
+            </button>
+        </div>
+    </div>
+
+    <!-- Low Stock Grid Alert -->
+    <div class="card" style="border-left: 5px solid #ef4444;">
+        <div class="card-header" style="background: #fff5f5;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-exclamation-triangle" style="color: #ef4444; font-size: 20px;"></i>
+                <h2 style="color: #991b1b; font-weight: 800;">Low Stock Alerts</h2>
+            </div>
+            <span class="badge" style="background: #fee2e2; color: #991b1b; font-weight: 800;">{{ low_stock_products|length }} Items Under Threshold</span>
+        </div>
+        <div style="padding: 25px;">
+            {% if low_stock_products %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px;">
+                    {% for p in low_stock_products %}
+                        <div style="background: #fafafa; border: 1px solid #f1f5f9; border-radius: 16px; padding: 18px; position: relative; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.01);" onmouseenter="this.style.transform='translateY(-3px)'; this.style.borderColor='var(--primary)'" onmouseleave="this.style.transform='none'; this.style.borderColor='#f1f5f9'">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                                <h4 style="font-size: 15px; font-weight: 700; color: #1e293b;">{{ p.name }}</h4>
+                                <span class="badge" style="background: #fee2e2; color: #ef4444; font-size: 10px; font-weight: 800;">CRITICAL</span>
+                            </div>
+                            <div style="display: flex; gap: 15px; margin-bottom: 15px; font-size: 13px;">
+                                <div>
+                                    <span style="color: #64748b; display: block; font-size: 10px; text-transform: uppercase; font-weight: 700;">Stock</span>
+                                    <strong style="color: #ef4444; font-size: 16px;">{{ p.stock }}</strong> / <span style="color: #94a3b8;">{{ p.unit }}</span>
+                                </div>
+                                <div style="border-left: 1px solid #e2e8f0; padding-left: 15px;">
+                                    <span style="color: #64748b; display: block; font-size: 10px; text-transform: uppercase; font-weight: 700;">Min Limit</span>
+                                    <strong style="color: #475569; font-size: 16px;">{{ p.min_stock }}</strong>
+                                </div>
+                            </div>
+                            <button onclick="autofillRestockForm({{ p.id }}, '{{ p.name|escapejs }}', {{ p.supplier.id|default:'null' }})" class="btn btn-primary" style="width: 100%; font-size: 12px; padding: 8px; justify-content: center; border-radius: 10px;">
+                                <i class="fas fa-parachute-box"></i> Order Restock
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="text-align: center; color: #64748b; padding: 20px 0;">
+                    <i class="fas fa-check-circle" style="color: var(--success); font-size: 32px; margin-bottom: 10px;"></i>
+                    <p style="font-weight: 600;">Excellent! All supermarket items are comfortably above stock thresholds.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Active Restock Tracking -->
+    <div class="card">
+        <div class="card-header" style="flex-wrap: wrap; gap: 15px;">
+            <h2>Restock Requests & History</h2>
+            
+            <!-- Filters & Search -->
+            <form method="GET" style="display: flex; gap: 10px; flex-wrap: wrap; flex: 1; justify-content: flex-end;">
+                <div style="position: relative; width: 220px;">
+                    <i class="fas fa-search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 13px;"></i>
+                    <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search restock..." style="padding: 8px 12px 8px 32px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 13px; width: 100%; outline: none;">
+                </div>
+                <select name="status" style="padding: 8px 12px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 13px; outline: none; background: #fff; cursor: pointer;">
+                    <option value="">All Statuses</option>
+                    <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Accepted" {% if status_filter == 'Accepted' %}selected{% endif %}>Accepted</option>
+                    <option value="Processing" {% if status_filter == 'Processing' %}selected{% endif %}>Processing</option>
+                    <option value="Shipped" {% if status_filter == 'Shipped' %}selected{% endif %}>Shipped</option>
+                    <option value="Delivered" {% if status_filter == 'Delivered' %}selected{% endif %}>Delivered</option>
+                </select>
+                <select name="supplier" style="padding: 8px 12px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 13px; outline: none; background: #fff; cursor: pointer; max-width: 180px;">
+                    <option value="">All Suppliers</option>
+                    {% for s in suppliers %}
+                        <option value="{{ s.id }}" {% if supplier_filter == s.id|stringformat:"i" %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary" style="padding: 8px 15px; font-size: 13px; border-radius: 10px;"><i class="fas fa-filter"></i> Apply</button>
+                {% if query or status_filter or supplier_filter %}
+                    <a href="{% url 'admin_restock_dashboard' %}" class="btn" style="background: #f1f5f9; color: #475569; padding: 8px 15px; font-size: 13px; border-radius: 10px;"><i class="fas fa-sync"></i> Reset</a>
+                {% endif %}
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product Details</th>
+                        <th>Supplier</th>
+                        <th>Req. Qty</th>
+                        <th>Delivered Qty</th>
+                        <th>Request Date</th>
+                        <th>Timeline Status</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr style="transition: 0.3s;" onmouseenter="this.style.background='#fafafa'" onmouseleave="this.style.background='transparent'">
+                        <td>
+                            <div style="font-weight: 700; color: #1e293b;">{{ req.product.name }}</div>
+                            <span style="font-size: 11px; color: #64748b;">Current Stock: {{ req.product.stock }} (Threshold: {{ req.product.min_stock }})</span>
+                        </td>
+                        <td style="font-weight: 500;">{{ req.supplier.name }}</td>
+                        <td style="font-weight: 600;">{{ req.quantity }}</td>
+                        <td style="font-weight: 700; color: var(--primary);">
+                            {% if req.delivered_quantity != None %}{{ req.delivered_quantity }}{% else %}-{% endif %}
+                        </td>
+                        <td>{{ req.date_created|date:"M d, Y · H:i" }}</td>
+                        <td>
+                            {% if req.status == 'Pending' %}
+                                <span class="badge" style="background: #fef3c7; color: #92400e;"><i class="far fa-clock"></i> Pending Acceptance</span>
+                            {% elif req.status == 'Accepted' %}
+                                <span class="badge" style="background: #d1fae5; color: #065f46;"><i class="far fa-thumbs-up"></i> Accepted</span>
+                            {% elif req.status == 'Processing' %}
+                                <span class="badge" style="background: #e0f2fe; color: #0369a1;"><i class="fas fa-cog fa-spin"></i> Processing</span>
+                            {% elif req.status == 'Shipped' %}
+                                <span class="badge" style="background: #e0e7ff; color: #3730a3;"><i class="fas fa-shipping-fast"></i> Shipped to Site</span>
+                            {% elif req.status == 'Delivered' %}
+                                <span class="badge badge-success"><i class="fas fa-check-circle"></i> Delivered & Confirmed</span>
+                            {% else %}
+                                <span class="badge" style="background: #f1f5f9; color: #64748b;">{{ req.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            {% if req.status == 'Shipped' %}
+                                <button onclick="openDeliveryModal({{ req.id }}, '{{ req.product.name|escapejs }}', {{ req.quantity }}, {{ req.delivered_quantity|default:req.quantity }}, '{{ req.delivery_notes|default:''|escapejs }}')" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px; background: #6366f1; border-radius: 8px;">
+                                    <i class="fas fa-clipboard-check"></i> Verify Delivery
+                                </button>
+                            {% elif req.request_notes or req.delivery_notes %}
+                                <button onclick="openNotesModal('{{ req.request_notes|default:''|escapejs }}', '{{ req.delivery_notes|default:''|escapejs }}')" class="btn" style="padding: 6px 12px; font-size: 12px; background: #f1f5f9; color: #475569; border-radius: 8px;">
+                                    <i class="far fa-file-alt"></i> Notes
+                                </button>
+                            {% else %}
+                                <span style="color: #94a3b8; font-size: 12px;">No Actions</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" style="text-align: center; padding: 40px; color: #64748b;">No restock orders found matching filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination Controls -->
+        {% if requests.has_other_pages %}
+            <div style="display: flex; justify-content: center; gap: 5px; padding: 20px; border-top: 1px solid #f1f5f9;">
+                {% if requests.has_previous %}
+                    <a href="?page=1{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if supplier_filter %}&supplier={{ supplier_filter }}{% endif %}" class="btn" style="background: #f1f5f9; color: #475569; padding: 6px 12px; font-size: 12px;"><i class="fas fa-angle-double-left"></i> First</a>
+                    <a href="?page={{ requests.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if supplier_filter %}&supplier={{ supplier_filter }}{% endif %}" class="btn" style="background: #f1f5f9; color: #475569; padding: 6px 12px; font-size: 12px;"><i class="fas fa-angle-left"></i> Prev</a>
+                {% endif %}
+                
+                <span class="btn" style="background: #fff7ed; color: var(--primary); padding: 6px 12px; font-size: 12px; font-weight: 700; border: 1px solid var(--primary);">Page {{ requests.number }} of {{ requests.paginator.num_pages }}</span>
+                
+                {% if requests.has_next %}
+                    <a href="?page={{ requests.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if supplier_filter %}&supplier={{ supplier_filter }}{% endif %}" class="btn" style="background: #f1f5f9; color: #475569; padding: 6px 12px; font-size: 12px;">Next <i class="fas fa-angle-right"></i></a>
+                    <a href="?page={{ requests.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if supplier_filter %}&supplier={{ supplier_filter }}{% endif %}" class="btn" style="background: #f1f5f9; color: #475569; padding: 6px 12px; font-size: 12px;">Last <i class="fas fa-angle-double-right"></i></a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Create Restock Request Form -->
+    <div class="card" id="restockFormSection">
+        <div class="card-header">
+            <h2>Dispatch New Restock Request</h2>
+        </div>
+        <div style="padding: 25px;">
+            <form action="{% url 'admin_create_restock' %}" method="POST" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                {% csrf_token %}
+                
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <label style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase;">Supermarket Product</label>
+                    <select name="product_id" id="formProductSelect" class="form-control" style="background: #f8fafc; border: 2px solid #f1f5f9; border-radius: 12px; padding: 14px; font-size: 14px; outline: none; cursor: pointer;" required onchange="updateProductSupplier()">
+                        <option value="">-- Choose Product --</option>
+                        {% for p in products %}
+                            <option value="{{ p.id }}" data-supplier-id="{{ p.supplier.id|default:'' }}">{{ p.name }} (Stock: {{ p.stock }} {{ p.unit }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <label style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase;">Assigned Supplier</label>
+                    <select name="supplier_id" id="formSupplierSelect" class="form-control" style="background: #f8fafc; border: 2px solid #f1f5f9; border-radius: 12px; padding: 14px; font-size: 14px; outline: none; cursor: pointer;" required>
+                        <option value="">-- Choose Supplier --</option>
+                        {% for s in suppliers %}
+                            <option value="{{ s.id }}">{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <label style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase;">Restock Quantity</label>
+                    <input type="number" name="quantity" id="formQuantity" class="form-control" placeholder="e.g. 50" min="1" style="background: #f8fafc; border: 2px solid #f1f5f9; border-radius: 12px; padding: 14px; font-size: 14px; outline: none;" required>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <label style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase;">Request Notes / Instructions</label>
+                    <input type="text" name="request_notes" id="formNotes" class="form-control" placeholder="e.g. Rush delivery requested." style="background: #f8fafc; border: 2px solid #f1f5f9; border-radius: 12px; padding: 14px; font-size: 14px; outline: none;">
+                </div>
+                
+                <div style="grid-column: span 2; display: flex; justify-content: flex-end; margin-top: 10px;">
+                    <button type="submit" class="btn btn-primary" style="padding: 14px 28px; border-radius: 12px; font-weight: 700; font-size: 15px; box-shadow: 0 10px 20px rgba(255, 126, 95, 0.2);">
+                        <i class="fas fa-paper-plane"></i> Dispatch Restock Order
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modern Receipt Verification Modal -->
+<div id="deliveryModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.3s ease-out;">
+    <div style="background: #fff; width: 100%; max-width: 480px; border-radius: 24px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15); overflow: hidden; border: 1px solid #f1f5f9; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);">
+        <div style="background: #6366f1; padding: 24px; color: #fff; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <i class="fas fa-clipboard-check" style="font-size: 24px;"></i>
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 800;">Verify Delivered Shipment</h3>
+                    <p style="font-size: 11px; opacity: 0.8; margin-top: 2px;" id="modalProductName">Product Name</p>
+                </div>
+            </div>
+            <i class="fas fa-times" style="cursor: pointer; font-size: 18px;" onclick="closeDeliveryModal()"></i>
+        </div>
+        <form id="deliveryConfirmForm" method="POST" style="padding: 24px; display: flex; flex-direction: column; gap: 20px;">
+            {% csrf_token %}
+            
+            <div style="background: #eef2ff; border-radius: 16px; padding: 15px; font-size: 13px; color: #3730a3; display: flex; flex-direction: column; gap: 4px;">
+                <span><strong>Supplier Delivery Info:</strong></span>
+                <span id="modalSupplierNotes" style="font-style: italic;">No specific supplier notes.</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Actual Received Count</label>
+                <div style="position: relative;">
+                    <i class="fas fa-truck-loading" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+                    <input type="number" name="delivered_quantity" id="modalDeliveredQty" class="form-control" style="background: #f8fafc; border: 2px solid #f1f5f9; border-radius: 12px; padding: 14px 14px 14px 44px; font-size: 15px; outline: none; width: 100%; font-weight: 700; color: #1e293b;" required>
+                </div>
+                <span style="font-size: 11px; color: #94a3b8;" id="modalRequestedQtyText">Requested: 50 units</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Admin Verification Notes</label>
+                <input type="text" name="admin_notes" placeholder="e.g. Shipment pristine. Verified." style="background: #f8fafc; border: 2px solid #f1f5f9; border-radius: 12px; padding: 14px; font-size: 14px; outline: none;">
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end;">
+                <button type="button" class="btn" style="background: #f1f5f9; color: #475569;" onclick="closeDeliveryModal()">Cancel</button>
+                <button type="submit" class="btn" style="background: #6366f1; color: #fff; font-weight: 700;" onclick="return confirm('Confirm delivery of this shipment? This will automatically credit store stock.')">
+                    <i class="fas fa-check"></i> Verify & Credit Stock
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Plain Notes Display Modal -->
+<div id="notesModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.3s ease-out;">
+    <div style="background: #fff; width: 100%; max-width: 440px; border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15); overflow: hidden; border: 1px solid #f1f5f9;">
+        <div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 15px; font-weight: 800; color: #1e293b;"><i class="far fa-file-alt" style="color: var(--primary);"></i> Restock Request Notes</h3>
+            <i class="fas fa-times" style="cursor: pointer; font-size: 16px; color: #94a3b8;" onclick="closeNotesModal()"></i>
+        </div>
+        <div style="padding: 24px; display: flex; flex-direction: column; gap: 15px; text-align: left;">
+            <div>
+                <span style="font-size: 10px; text-transform: uppercase; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 4px;">Admin Instructions</span>
+                <p id="notesModalRequestNotes" style="font-size: 13px; color: #475569; line-height: 1.5; background: #fafafa; padding: 10px; border-radius: 8px;">No notes provided.</p>
+            </div>
+            <div style="border-top: 1px solid #f1f5f9; padding-top: 15px;">
+                <span style="font-size: 10px; text-transform: uppercase; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 4px;">Supplier Delivery Notes</span>
+                <p id="notesModalDeliveryNotes" style="font-size: 13px; color: #475569; line-height: 1.5; background: #fafafa; padding: 10px; border-radius: 8px;">No notes provided.</p>
+            </div>
+            <button class="btn btn-primary" style="align-self: flex-end; padding: 8px 16px; font-size: 12px; margin-top: 10px;" onclick="closeNotesModal()">Dismiss</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Autofills restock form when clicking "Order Restock"
+    function autofillRestockForm(productId, productName, supplierId) {
+        scrollToForm();
+        
+        const prodSelect = document.getElementById('formProductSelect');
+        const suppSelect = document.getElementById('formSupplierSelect');
+        
+        prodSelect.value = productId;
+        
+        if (supplierId) {
+            suppSelect.value = supplierId;
+        } else {
+            suppSelect.value = "";
+        }
+        
+        document.getElementById('formQuantity').value = 50; // Default suggested qty
+        document.getElementById('formNotes').value = "Critical stock replenish request.";
+    }
+
+    function scrollToForm() {
+        document.getElementById('restockFormSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Auto-selects corresponding supplier based on product selection data attributes
+    function updateProductSupplier() {
+        const prodSelect = document.getElementById('formProductSelect');
+        const suppSelect = document.getElementById('formSupplierSelect');
+        
+        const selectedOpt = prodSelect.options[prodSelect.selectedIndex];
+        const supplierId = selectedOpt.getAttribute('data-supplier-id');
+        
+        if (supplierId) {
+            suppSelect.value = supplierId;
+        } else {
+            suppSelect.value = "";
+        }
+    }
+
+    // Modal Control: Delivery receipt confirmations
+    function openDeliveryModal(reqId, productName, requestedQty, deliveredQty, supplierNotes) {
+        document.getElementById('modalProductName').innerText = productName;
+        document.getElementById('modalRequestedQtyText').innerText = `Requested: ${requestedQty} units`;
+        document.getElementById('modalDeliveredQty').value = deliveredQty;
+        document.getElementById('modalSupplierNotes').innerText = supplierNotes ? `"${supplierNotes}"` : 'No supplier notes provided.';
+        
+        const form = document.getElementById('deliveryConfirmForm');
+        form.action = `/management/restock/confirm/${reqId}/`;
+        
+        document.getElementById('deliveryModal').style.display = 'flex';
+    }
+
+    // Modal Control: Simple Notes viewer
+    function openNotesModal(requestNotes, deliveryNotes) {
+        document.getElementById('notesModalRequestNotes').innerText = requestNotes ? requestNotes : 'No instructions provided.';
+        document.getElementById('notesModalDeliveryNotes').innerText = deliveryNotes ? deliveryNotes : 'No delivery comments.';
+        document.getElementById('notesModal').style.display = 'flex';
+    }
+
+    function closeDeliveryModal() {
+        document.getElementById('deliveryModal').style.display = 'none';
+    }
+
+    function closeNotesModal() {
+        document.getElementById('notesModal').style.display = 'none';
+    }
+</script>
+
+<style>
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes slideUp {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+</style>
+{% endblock %}

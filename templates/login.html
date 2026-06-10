@@ -1,0 +1,320 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | Smart Mart</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff7e5f;
+            --primary-dark: #e66d4f;
+            --bg-light: #ffffff;
+            --bg-accent: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg-light);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            color: var(--text-main);
+        }
+
+        /* --- Left Hero Section (Light Mode) --- */
+        .hero-section {
+            flex: 1.2;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            background-color: var(--bg-accent);
+            overflow: hidden;
+            border-right: 1px solid #f1f5f9;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 0% 0%, rgba(255, 126, 95, 0.05) 0%, transparent 50%);
+        }
+
+        .floating-grocery {
+            position: absolute;
+            font-size: 80px;
+            color: rgba(255, 126, 95, 0.08);
+            z-index: 0;
+            animation: float 10s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(15deg); }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(255, 126, 95, 0.2);
+        }
+
+        .hero-content { z-index: 10; }
+        .hero-content h1 {
+            font-size: 56px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+        .hero-content h1 span { color: var(--primary); }
+
+        .hero-content p {
+            font-size: 18px;
+            color: var(--text-muted);
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+        .grocery-shelf {
+            display: flex;
+            align-items: flex-end;
+            gap: 15px;
+            margin: 50px 0;
+        }
+
+        .grocery-item {
+            width: 50px;
+            border-radius: 12px 12px 0 0;
+            background: #e2e8f0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 20px;
+            transition: 0.3s;
+        }
+        .grocery-item:hover { background: var(--primary); color: #fff; transform: scaleY(1.2); }
+
+        .stats-row {
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: #fff;
+            border: 1px solid #f1f5f9;
+            padding: 24px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        .stat-card i { font-size: 24px; margin-bottom: 15px; color: var(--primary); }
+        .stat-card h3 { font-size: 28px; font-weight: 800; margin-bottom: 5px; color: var(--text-main); }
+        .stat-card p { font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+
+        /* --- Right Login Form (Light Mode) --- */
+        .login-section {
+            flex: 0.8;
+            background: #fff;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-form-container { max-width: 400px; margin: 0 auto; width: 100%; }
+
+        .welcome-back {
+            text-transform: uppercase;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .welcome-back::before { content: ''; width: 20px; height: 2px; background: var(--primary); }
+
+        .login-section h2 { font-size: 36px; font-weight: 800; margin-bottom: 8px; color: var(--text-main); }
+        .subtitle { color: var(--text-muted); font-size: 15px; margin-bottom: 40px; }
+
+        .form-group { margin-bottom: 25px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            background: #f8fafc;
+            border-radius: 16px;
+            border: 2px solid #f1f5f9;
+            transition: 0.3s;
+        }
+        .input-wrapper:focus-within { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(255, 126, 95, 0.05); }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .form-control {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 16px 16px 16px 52px;
+            color: var(--text-main);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(90deg, #ff7e5f 0%, #feb47b 100%);
+            color: #fff;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(255, 126, 95, 0.2);
+        }
+        .login-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(255, 126, 95, 0.3); }
+
+        .footer-text { text-align: center; margin-top: 35px; font-size: 14px; color: var(--text-muted); }
+        .footer-text a { color: var(--primary); text-decoration: none; font-weight: 800; }
+
+        @media (max-width: 1024px) {
+            .hero-section { display: none; }
+            .login-section { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-section">
+        <!-- Floating Grocery Doodles -->
+        <i class="fas fa-apple-alt floating-grocery" style="top: 10%; right: 10%;"></i>
+        <i class="fas fa-carrot floating-grocery" style="bottom: 20%; left: 5%; animation-delay: 2s;"></i>
+        <i class="fas fa-bread-slice floating-grocery" style="top: 40%; right: 20%; animation-delay: 4s;"></i>
+
+        <div class="brand">
+            <div class="brand-icon"><i class="fas fa-shopping-basket" style="color: #fff;"></i></div>
+            <div>
+                <h3 style="font-size: 20px; font-weight: 800; color: var(--text-main);">SmartMart</h3>
+                <p style="font-size: 12px; color: var(--text-muted); font-weight: 600;">E-Commerce Simplified</p>
+            </div>
+        </div>
+
+        <div class="hero-content">
+            <h1>Freshness<br><span>Guaranteed</span>,<br>Daily.</h1>
+            <p>The smarter way to manage your supermarket. Browse thousands of fresh products and track orders instantly.</p>
+            
+            <div class="grocery-shelf">
+                <div class="grocery-item" style="height: 100px;"><i class="fas fa-cheese"></i></div>
+                <div class="grocery-item" style="height: 140px; background: var(--primary); color: #fff;"><i class="fas fa-apple-alt"></i></div>
+                <div class="grocery-item" style="height: 110px;"><i class="fas fa-egg"></i></div>
+                <div class="grocery-item" style="height: 160px;"><i class="fas fa-carrot"></i></div>
+                <div class="grocery-item" style="height: 130px; background: var(--primary); color: #fff;"><i class="fas fa-milk-combined"></i></div>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <i class="fas fa-store"></i>
+                <h3>500+</h3>
+                <p>Items</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-bolt"></i>
+                <h3>~15m</h3>
+                <p>Delivery</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <h3>10k+</h3>
+                <p>Users</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-section">
+        <div class="login-form-container">
+            <div class="welcome-back">Welcome Back</div>
+            <h2>Sign In</h2>
+            <p class="subtitle">Access your supermarket dashboard</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="background: #fef2f2; border: 1px solid #fee2e2; color: #ef4444; padding: 15px; border-radius: 16px; margin-bottom: 25px; font-size: 14px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                        <i class="fas fa-exclamation-circle"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Username</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" name="username" class="form-control" placeholder="Enter username" required autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 30px;">
+                    <label>Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn">
+                    Sign In to SmartMart <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
+                </button>
+            </form>
+
+            <p class="footer-text">
+                Don't have an account? <a href="{% url 'register' %}">Create One Now</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

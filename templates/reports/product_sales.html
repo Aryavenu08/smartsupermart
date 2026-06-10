@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Product Sales Report | Smart Mart{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Product-wise Sales Summary</h2>
+        <a href="{% url 'sales_report' %}" class="btn btn-primary" style="background: #64748b;"><i class="fas fa-arrow-left"></i> Back to Sales</a>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Total Quantity Sold</th>
+                    <th>Total Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in product_sales %}
+                <tr>
+                    <td style="font-weight: 500;">{{ item.product__name }}</td>
+                    <td>{{ item.total_qty }}</td>
+                    <td style="font-weight: 600; color: var(--success);">Rs. {{ item.total_revenue }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" style="text-align: center;">No sales recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

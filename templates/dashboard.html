@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Smart Mart{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 30px;">
+    <h1 style="font-size: 24px; font-weight: 700; color: #1e293b;">Welcome back, {{ request.user.username }}! 👋</h1>
+    <p style="color: #64748b; font-size: 14px;">Here's what's happening with your supermarket today.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon bg-blue">
+            <i class="fas fa-box"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Total Products</h3>
+            <p>{{ total_products }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-green">
+            <i class="fas fa-cubes"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Total Stock</h3>
+            <p>{{ total_stock }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-orange">
+            <i class="fas fa-shopping-cart"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Total Sales</h3>
+            <p>{{ total_sales_count }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-red">
+            <i class="fas fa-indian-rupee-sign"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Revenue</h3>
+            <p>Rs. {{ total_revenue }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon bg-blue" style="background-color: #f0fdf4; color: #16a34a;">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Customers</h3>
+            <p>{{ total_customers }}</p>
+        </div>
+    </div>
+    <div class="stat-card" style="background-color: #fffbeb;">
+        <div class="stat-icon" style="background-color: #fef3c7; color: #d97706;">
+            <i class="fas fa-truck-loading"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Suppliers</h3>
+            <p>{{ total_suppliers }}</p>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 25px;">
+    <!-- Recent Sales -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Recent Sales Transactions</h2>
+            <a href="{% url 'sales_report' %}" class="btn" style="color: var(--primary); padding: 0;">View All</a>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in recent_sales %}
+                    <tr>
+                        <td>#{{ sale.id }}</td>
+                        <td>{{ sale.customer.name|default:"Guest Customer" }}</td>
+                        <td style="font-weight: 600;">Rs. {{ sale.final_amount }}</td>
+                        <td><span class="badge badge-success">{{ sale.status }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" style="text-align: center; padding: 30px;">No recent sales</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Low Stock Alerts -->
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-exclamation-triangle text-danger"></i> Low Stock Alerts</h2>
+            <span class="badge badge-danger">{{ low_stock_products|length }} Items</span>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Stock</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in low_stock_products %}
+                    <tr>
+                        <td style="font-weight: 500;">{{ product.name }}</td>
+                        <td><span class="badge badge-danger">{{ product.stock }}</span></td>
+                        <td>
+                            <a href="{% url 'supplier_dashboard' %}" class="btn" style="background: #f1f5f9; color: #475569; padding: 5px 10px; font-size: 12px;">Restock</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" style="text-align: center; padding: 30px;">All products are healthy</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

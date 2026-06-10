@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Mart{% endblock %}</title>
+    <!-- Modern Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff7e5f;
+            --primary-dark: #e66d4f;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-slate: #f8fafc;
+            --sidebar-dark: #0f172a;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-slate);
+            color: #1e293b;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling (Light Mode) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-accent);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            border-right: 1px solid #f1f5f9;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 5px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar-brand i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .sidebar-brand h2 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            flex: 1;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a i {
+            width: 20px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .sidebar-menu li.active a, .sidebar-menu a:hover {
+            background-color: #fff;
+            color: var(--primary);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+
+        .sidebar-menu li.active a {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 10px 20px rgba(255, 126, 95, 0.08);
+            border: 1px solid #f1f5f9;
+        }
+
+        .sidebar-footer {
+            padding-top: 20px;
+            border-top: 1px solid #f1f5f9;
+            margin-top: auto;
+        }
+
+        .sidebar-footer a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: #ef4444;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            background: #fef2f2;
+            transition: 0.3s;
+        }
+
+        .sidebar-footer a:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        /* Floating Buttons Container */
+        .floating-actions {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 2000;
+        }
+
+        /* Floating Need Help Button */
+        .need-help-float {
+            background: #fff;
+            color: #1e293b;
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.3s;
+            border: 1px solid #f1f5f9;
+        }
+
+        .need-help-float:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            color: var(--primary);
+        }
+
+        .need-help-float i {
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        /* AI Chatbot Button */
+        .ai-chat-btn {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #fff;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: 0.3s;
+            border: none;
+            align-self: flex-end;
+        }
+
+        .ai-chat-btn:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Chat Widget Window */
+        .ai-chat-widget {
+            position: fixed;
+            bottom: 105px;
+            right: 30px;
+            width: 350px;
+            height: 500px;
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 2001;
+            border: 1px solid #f1f5f9;
+        }
+
+        .chat-header {
+            background: var(--sidebar-dark);
+            padding: 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .msg {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .msg-bot { background: #fff; border: 1px solid #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; }
+        .msg-user { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        .chat-input-area {
+            padding: 15px;
+            background: #fff;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            outline: none;
+        }
+
+        .chat-send {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* Floating Need Help Button */
+        .need-help-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #fff;
+            color: #1e293b;
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            text-decoration: none;
+            z-index: 2000;
+            transition: 0.3s;
+            border: 1px solid #f1f5f9;
+        }
+
+        .need-help-float:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            color: var(--primary);
+        }
+
+        .need-help-float i {
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        .main-container {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Topbar */
+        .topbar {
+            height: 70px;
+            background: #fff;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .topbar-search {
+            position: relative;
+            width: 300px;
+        }
+
+        .topbar-search input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .topbar-search i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .user-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            background: #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Page Content Area */
+        .content-area {
+            padding: 30px;
+        }
+
+        /* Dashboard Components */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-info h3 {
+            font-size: 14px;
+            color: var(--secondary);
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .stat-info p {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        /* Color Variants for Stats */
+        .bg-blue { background-color: #eef2ff; color: #6366f1; }
+        .bg-green { background-color: #ecfdf5; color: #10b981; }
+        .bg-orange { background-color: #fff7ed; color: #f97316; }
+        .bg-red { background-color: #fef2f2; color: #ef4444; }
+
+        /* Generic Card Styling */
+        .card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            margin-bottom: 25px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .card-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        /* Table Styling */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 15px 25px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 18px 25px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Badges */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+        /* Utilities */
+        .text-warning { color: var(--warning); }
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 0; padding: 0; overflow: hidden; }
+            .main-container { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-shopping-cart"></i>
+            <h2>Smart Mart</h2>
+        </div>
+        
+        <ul class="sidebar-menu">
+            {% if not request.user.is_authenticated %}
+                <!-- Guest Sidebar -->
+                <li class="{% if request.resolver_match.url_name == 'browse_products' %}active{% endif %}">
+                    <a href="{% url 'browse_products' %}"><i class="fas fa-search"></i> Browse Products</a>
+                </li>
+            {% elif request.user.is_superuser %}
+                <!-- Admin Sidebar -->
+                <li class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <a href="{% url 'dashboard' %}"><i class="fas fa-grid-2"></i> Dashboard</a>
+                </li>
+                <li class="{% if 'product' in request.path %}active{% endif %}">
+                    <a href="{% url 'product_list' %}"><i class="fas fa-box"></i> Products</a>
+                </li>
+                <li class="{% if 'category' in request.path %}active{% endif %}">
+                    <a href="{% url 'category_list' %}"><i class="fas fa-tags"></i> Categories</a>
+                </li>
+                <li class="{% if 'customer' in request.path %}active{% endif %}">
+                    <a href="{% url 'customer_list' %}"><i class="fas fa-users"></i> Customers</a>
+                </li>
+                <li class="{% if 'supplier' in request.path %}active{% endif %}">
+                    <a href="{% url 'supplier_list' %}"><i class="fas fa-truck-moving"></i> Suppliers</a>
+                </li>
+                <li class="{% if 'restock' in request.path %}active{% endif %}">
+                    <a href="{% url 'admin_restock_dashboard' %}"><i class="fas fa-redo-alt"></i> Restock Requests</a>
+                </li>
+                <li class="{% if 'management/delivery' in request.path %}active{% endif %}">
+                    <a href="{% url 'admin_delivery_dashboard' %}"><i class="fas fa-shipping-fast"></i> Manage Deliveries</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'billing' %}active{% endif %}">
+                    <a href="{% url 'billing' %}"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+                </li>
+                <li class="{% if 'report' in request.path %}active{% endif %}">
+                    <a href="{% url 'sales_report' %}"><i class="fas fa-chart-line"></i> Sales Reports</a>
+                </li>
+                <li class="{% if 'stock-history' in request.path %}active{% endif %}">
+                    <a href="{% url 'stock_history' %}"><i class="fas fa-history"></i> Stock History</a>
+                </li>
+                <li class="{% if 'management/profile' in request.path %}active{% endif %}">
+                    <a href="{% url 'admin_profile' %}"><i class="fas fa-user-shield"></i> My Profile</a>
+                </li>
+
+            {% elif request.user.customer %}
+                <!-- Customer Sidebar -->
+                <li class="{% if request.resolver_match.url_name == 'customer_dashboard' %}active{% endif %}">
+                    <a href="{% url 'customer_dashboard' %}"><i class="fas fa-home"></i> Dashboard</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'browse_products' %}active{% endif %}">
+                    <a href="{% url 'browse_products' %}"><i class="fas fa-search"></i> Browse Products</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'cart_view' %}active{% endif %}">
+                    <a href="{% url 'cart_view' %}"><i class="fas fa-shopping-basket"></i> My Cart</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'wishlist_view' %}active{% endif %}">
+                    <a href="{% url 'wishlist_view' %}"><i class="fas fa-heart"></i> My Wishlist</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'order_history' %}active{% endif %}">
+                    <a href="{% url 'order_history' %}"><i class="fas fa-history"></i> My Orders</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'customer_profile' %}active{% endif %}">
+                    <a href="{% url 'customer_profile' %}"><i class="fas fa-user-edit"></i> My Profile</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'feedback' %}active{% endif %}">
+                    <a href="{% url 'feedback' %}"><i class="fas fa-comment-alt"></i> Feedback</a>
+                </li>
+
+            {% elif request.user.supplier %}
+                <!-- Supplier Sidebar -->
+                <li class="{% if request.resolver_match.url_name == 'supplier_dashboard' %}active{% endif %}">
+                    <a href="{% url 'supplier_dashboard' %}"><i class="fas fa-chart-pie"></i> Dashboard</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'supplier_restock_requests' %}active{% endif %}">
+                    <a href="{% url 'supplier_restock_requests' %}"><i class="fas fa-list-alt"></i> Restock Requests</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'supply_history' %}active{% endif %}">
+                    <a href="{% url 'supply_history' %}"><i class="fas fa-truck"></i> Supply History</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'supplier_profile' %}active{% endif %}">
+                    <a href="{% url 'supplier_profile' %}"><i class="fas fa-id-badge"></i> My Profile</a>
+                </li>
+            {% elif request.user.deliveryagent %}
+                <!-- Delivery Agent Sidebar -->
+                <li class="{% if request.resolver_match.url_name == 'delivery_dashboard' %}active{% endif %}">
+                    <a href="{% url 'delivery_dashboard' %}"><i class="fas fa-chart-pie"></i> Dashboard</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'delivery_assigned_orders' %}active{% endif %}">
+                    <a href="{% url 'delivery_assigned_orders' %}"><i class="fas fa-shipping-fast"></i> Assigned Orders</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'delivery_history' %}active{% endif %}">
+                    <a href="{% url 'delivery_history' %}"><i class="fas fa-history"></i> Delivery History</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'delivery_profile' %}active{% endif %}">
+                    <a href="{% url 'delivery_profile' %}"><i class="fas fa-id-badge"></i> My Profile</a>
+                </li>
+            {% endif %}
+            <li class="{% if request.resolver_match.url_name == 'support' %}active{% endif %}" style="margin-top: 15px; border-top: 1px solid #f1f5f9; padding-top: 15px;">
+                <a href="{% url 'support' %}"><i class="fas fa-question-circle"></i> Help & Support</a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Sign In to Account</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Topbar -->
+        <div class="topbar">
+            <form method="GET" action="{% if request.user.is_superuser %}{% url 'product_list' %}{% elif request.user.customer %}{% url 'browse_products' %}{% else %}{% url 'product_list' %}{% endif %}" style="flex: 1; max-width: 400px;">
+                <div class="topbar-search" style="width: 100%;">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search for products, sales...">
+                </div>
+            </form>
+            
+            <div class="user-nav">
+                <!-- Notification Dropdown -->
+                <div class="notification-wrapper" style="position: relative;">
+                    <div class="notification-icon" id="notificationBell" style="color: #64748b; font-size: 20px; cursor: pointer; position: relative;" onclick="toggleNotificationDropdown()">
+                        <i class="far fa-bell"></i>
+                        <span id="notificationBadge" class="badge" style="background: #ef4444; color: #fff; padding: 2px 5px; font-size: 9px; position: absolute; top: -6px; right: -6px; border-radius: 50%; display: none; font-weight: 800; line-height: 1;">0</span>
+                    </div>
+                    <div class="notification-dropdown" id="notificationDropdown" style="display: none; position: absolute; right: 0; top: 35px; width: 320px; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; z-index: 1000; overflow: hidden; max-height: 400px; display: flex; flex-direction: column;">
+                        <div style="padding: 15px 20px; border-bottom: 1px solid #f1f5f9; font-weight: 700; font-size: 14px; color: #1e293b; display: flex; justify-content: space-between; align-items: center; background: #f8fafc;">
+                            <span>Notifications</span>
+                            <span id="unreadCountText" style="font-size: 11px; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 12px; font-weight: 600;">0 New</span>
+                        </div>
+                        <div id="notificationList" style="overflow-y: auto; flex: 1; min-height: 100px; display: flex; flex-direction: column;">
+                            <div style="padding: 30px 20px; text-align: center; color: #94a3b8; font-size: 13px;">
+                                <i class="far fa-bell-slash" style="font-size: 24px; margin-bottom: 8px; display: block;"></i> No new notifications
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% if request.user.is_authenticated %}
+                    <div class="user-profile">
+                        <div class="user-avatar">{{ request.user.username|slice:":1"|upper }}</div>
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-size: 14px; font-weight: 600;">{{ request.user.username }}</span>
+                            <span style="font-size: 12px; color: var(--secondary);">
+                                {% if request.user.is_superuser %}Admin{% elif request.user.customer %}Customer{% elif request.user.deliveryagent %}Delivery Agent{% else %}Supplier{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-primary" style="padding: 10px 20px;">Sign In <i class="fas fa-arrow-right"></i></a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Page Content -->
+        <div class="content-area">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="badge {% if message.tags == 'success' %}badge-success{% else %}badge-danger{% endif %}" style="margin-bottom: 20px; display: block; text-align: center; font-size: 14px; padding: 12px;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Floating Actions Container -->
+    <div class="floating-actions">
+        <!-- AI Chat Window -->
+        <div class="ai-chat-widget" id="aiChatWidget">
+            <div class="chat-header">
+                <div style="width: 40px; height: 40px; background: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div>
+                    <h4 style="font-size: 15px; font-weight: 700;">Smart Mart AI</h4>
+                    <p style="font-size: 11px; opacity: 0.7;">Online & Ready to Help</p>
+                </div>
+                <i class="fas fa-times" style="margin-left: auto; cursor: pointer;" onclick="toggleAIChat()"></i>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="msg msg-bot">
+                    Hello! I'm your Smart Mart AI Assistant. How can I help you today? 🍎
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="if(event.key === 'Enter') sendAIMessage()">
+                <button class="chat-send" onclick="sendAIMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <!-- Need Help Button -->
+        <a href="{% url 'support' %}" class="need-help-float">
+            <i class="fas fa-headset"></i>
+            Support Center
+        </a>
+
+        <!-- AI Chat Button -->
+        <button class="ai-chat-btn" onclick="toggleAIChat()">
+            <i class="fas fa-robot"></i>
+        </button>
+    </div>
+
+    <script>
+        function toggleAIChat() {
+            const widget = document.getElementById('aiChatWidget');
+            widget.style.display = widget.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function sendAIMessage() {
+            const input = document.getElementById('chatInput');
+            const messages = document.getElementById('chatMessages');
+            const text = input.value.trim();
+            
+            if (text) {
+                // Add User Message
+                messages.innerHTML += `<div class="msg msg-user">${text}</div>`;
+                input.value = '';
+                messages.scrollTop = messages.scrollHeight;
+
+                // Simulate Bot Thinking
+                setTimeout(() => {
+                    let response = "I'm processing your request regarding '" + text + "'. For more complex issues, please visit our Support Center or use WhatsApp Chat!";
+                    
+                    if(text.toLowerCase().includes('order')) response = "You can track your latest orders in the 'My Orders' section. Should I take you there?";
+                    if(text.toLowerCase().includes('price') || text.toLowerCase().includes('cost')) response = "Our prices are very competitive! You can see current rates on the Browse Products page.";
+                    if(text.toLowerCase().includes('hello') || text.toLowerCase().includes('hi')) response = "Hello there! How can Smart Mart AI assist you today?";
+
+                    messages.innerHTML += `<div class="msg msg-bot">${response}</div>`;
+                    messages.scrollTop = messages.scrollHeight;
+                }, 1000);
+            }
+        }
+        function toggleNotificationDropdown() {
+            const dropdown = document.getElementById('notificationDropdown');
+            dropdown.style.display = dropdown.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const wrapper = document.querySelector('.notification-wrapper');
+            if (wrapper && !wrapper.contains(event.target)) {
+                const dropdown = document.getElementById('notificationDropdown');
+                if(dropdown) dropdown.style.display = 'none';
+            }
+        });
+
+        function fetchNotifications() {
+            fetch('{% url "notifications_list" %}?unread=true')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const notifications = data.notifications;
+                        const badge = document.getElementById('notificationBadge');
+                        const text = document.getElementById('unreadCountText');
+                        const list = document.getElementById('notificationList');
+                        
+                        if (notifications.length > 0) {
+                            badge.style.display = 'inline-block';
+                            badge.innerText = notifications.length;
+                            text.innerText = `${notifications.length} New`;
+                            
+                            let html = '';
+                            notifications.forEach(n => {
+                                html += `
+                                    <div style="padding: 12px 18px; border-bottom: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 4px; transition: 0.3s; cursor: pointer; position: relative;" onclick="markNotificationRead(${n.id}, this)">
+                                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+                                            <span style="font-size: 13px; font-weight: 700; color: #1e293b;">${n.title}</span>
+                                            <span style="font-size: 10px; color: #94a3b8; white-space: nowrap;">${n.created_at}</span>
+                                        </div>
+                                        <p style="font-size: 12px; color: #64748b; line-height: 1.4; margin: 0; text-align: left;">${n.message}</p>
+                                        <span style="position: absolute; right: 10px; bottom: 5px; font-size: 9px; color: var(--primary); opacity: 0; transition: 0.2s;" class="mark-read-hint">Mark read</span>
+                                    </div>
+                                `;
+                            });
+                            list.innerHTML = html;
+                            
+                            // Style hover effects dynamically
+                            const items = list.children;
+                            for (let item of items) {
+                                item.addEventListener('mouseenter', () => {
+                                    item.style.background = '#fff7ed';
+                                    const hint = item.querySelector('.mark-read-hint');
+                                    if(hint) hint.style.opacity = 1;
+                                });
+                                item.addEventListener('mouseleave', () => {
+                                    item.style.background = 'transparent';
+                                    const hint = item.querySelector('.mark-read-hint');
+                                    if(hint) hint.style.opacity = 0;
+                                });
+                            }
+                        } else {
+                            badge.style.display = 'none';
+                            text.innerText = '0 New';
+                            list.innerHTML = `
+                                <div style="padding: 30px 20px; text-align: center; color: #94a3b8; font-size: 13px;">
+                                    <i class="far fa-bell-slash" style="font-size: 24px; margin-bottom: 8px; display: block;"></i> No new notifications
+                                </div>
+                            `;
+                        }
+                    }
+                });
+        }
+
+        function markNotificationRead(id, element) {
+            fetch(`/notifications/read/${id}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    element.style.opacity = '0';
+                    setTimeout(() => {
+                        fetchNotifications();
+                    }, 300);
+                }
+            });
+        }
+
+        // Initialize and poll every 30 seconds
+        {% if request.user.is_authenticated %}
+        fetchNotifications();
+        setInterval(fetchNotifications, 30000);
+        {% endif %}
+    </script>
+</body>
+</html>

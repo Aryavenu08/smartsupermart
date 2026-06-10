@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}Delivery Dashboard | Smart Mart{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+    <div>
+        <h1 style="font-size: 26px; font-weight: 700; color: #1e293b;">Delivery Agent Dashboard 👋</h1>
+        <p style="color: #64748b; font-size: 14px;">Welcome back, <strong>{{ agent.name }}</strong>. Here is the status of your assigned deliveries.</p>
+    </div>
+    <div style="background: linear-gradient(135deg, #ff7e5f, #feb47b); color: white; padding: 10px 20px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 15px rgba(255, 126, 95, 0.2);">
+        <i class="fas fa-motorcycle" style="margin-right: 8px;"></i> {{ agent.vehicle_type }} ({{ agent.vehicle_number }})
+    </div>
+</div>
+
+<!-- Metrics Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon bg-blue">
+            <i class="fas fa-tasks"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Total Assigned</h3>
+            <p>{{ total_assigned }}</p>
+        </div>
+    </div>
+    <div class="stat-card" style="border-left: 4px solid var(--warning);">
+        <div class="stat-icon bg-orange">
+            <i class="fas fa-route"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Pending Deliveries</h3>
+            <p>{{ pending_deliveries }}</p>
+        </div>
+    </div>
+    <div class="stat-card" style="border-left: 4px solid var(--success);">
+        <div class="stat-icon bg-green">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Completed</h3>
+            <p>{{ completed_deliveries }}</p>
+        </div>
+    </div>
+    <div class="stat-card" style="border-left: 4px solid var(--danger);">
+        <div class="stat-icon bg-red">
+            <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Failed</h3>
+            <p>{{ failed_deliveries }}</p>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 25px; margin-top: 30px;">
+    <!-- Recent Activities -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Recent Delivery Tasks</h2>
+            <a href="{% url 'delivery_assigned_orders' %}" class="btn btn-primary" style="padding: 6px 14px; font-size: 12px;">
+                <i class="fas fa-list"></i> View Active
+            </a>
+        </div>
+        <div class="table-responsive" style="padding: 10px 20px;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #f1f5f9; text-align: left;">
+                        <th style="padding: 12px 8px; color: var(--secondary); font-weight: 600; font-size: 13px;">Sale ID</th>
+                        <th style="padding: 12px 8px; color: var(--secondary); font-weight: 600; font-size: 13px;">Customer</th>
+                        <th style="padding: 12px 8px; color: var(--secondary); font-weight: 600; font-size: 13px;">Status</th>
+                        <th style="padding: 12px 8px; color: var(--secondary); font-weight: 600; font-size: 13px;">Last Update</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for activity in recent_activities %}
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <td style="padding: 14px 8px; font-weight: 600;">#{{ activity.sale.id }}</td>
+                        <td style="padding: 14px 8px;">
+                            <div style="font-weight: 500; font-size: 14px;">{{ activity.sale.customer.name|default:"Guest" }}</div>
+                            <div style="font-size: 12px; color: var(--secondary);"><i class="fas fa-map-marker-alt"></i> {{ activity.sale.customer.address|truncatechars:35 }}</div>
+                        </td>
+                        <td style="padding: 14px 8px;">
+                            {% if activity.status == 'Assigned' %}
+                                <span class="badge" style="background-color: #e2e8f0; color: #475569; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block;">Assigned</span>
+                            {% elif activity.status == 'Out for Delivery' %}
+                                <span class="badge badge-warning" style="padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block;">Out for Delivery</span>
+                            {% elif activity.status == 'Delivered' %}
+                                <span class="badge badge-success" style="padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block;">Delivered</span>
+                            {% elif activity.status == 'Failed Delivery' %}
+                                <span class="badge badge-danger" style="padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block;">Failed Delivery</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 14px 8px; font-size: 13px; color: var(--secondary);">{{ activity.updated_at|date:"d M Y, H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 40px; color: var(--secondary);">
+                            <i class="fas fa-box-open" style="font-size: 36px; margin-bottom: 10px; display: block; opacity: 0.5;"></i>
+                            No deliveries assigned yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Notifications Section -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Notifications & Updates</h2>
+            <i class="fas fa-bell text-warning"></i>
+        </div>
+        <div style="padding: 20px; display: flex; flex-direction: column; gap: 15px; max-height: 400px; overflow-y: auto;">
+            {% for notification in notifications %}
+            <div style="background-color: {% if not notification.is_read %}#fef3c7{% else %}#f8fafc{% endif %}; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; position: relative; transition: all 0.3s ease; border-left: 4px solid var(--primary);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 6px;">
+                    <h4 style="font-size: 14px; font-weight: 600; color: #1e293b; padding-right: 20px;">{{ notification.title }}</h4>
+                    {% if not notification.is_read %}
+                    <span style="width: 8px; height: 8px; background-color: var(--primary); border-radius: 50%; display: inline-block;"></span>
+                    {% endif %}
+                </div>
+                <p style="font-size: 13px; color: #475569; line-height: 1.4; margin-bottom: 8px;">{{ notification.message }}</p>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 11px; color: var(--secondary);"><i class="far fa-clock"></i> {{ notification.created_at|timesince }} ago</span>
+                    {% if not notification.is_read %}
+                    <a href="{% url 'mark_notification_read' notification.pk %}" style="font-size: 11px; color: var(--primary); font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 4px;">
+                        Dismiss <i class="fas fa-check"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div style="text-align: center; padding: 40px; color: var(--secondary);">
+                <i class="far fa-bell-slash" style="font-size: 36px; margin-bottom: 10px; display: block; opacity: 0.5;"></i>
+                No notifications received yet.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 1024px) {
+        div[style*="grid-template-columns: 1.5fr 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+{% endblock %}
